@@ -151,6 +151,7 @@ crun() {
     --volume "$HOME/.dotfiles/lasso/.config/lasso:/root/.config/lasso"
     --volume "$HOME/.dotfiles/lasso/.local/state/lasso:/root/.local/state/lasso"
     --volume "$HOME/.dotfiles/lasso/.local/share/lasso:/root/.local/share/lasso"
+    --volume "$HOME/.dotfiles/matt-skills/.agents:/root/.agents"
     --volume /tmp/.X11-unix:/tmp/.X11-unix:ro
 
     --env LASSO_EDIT='printf "\033]1337;SetUserVar=%s=%s\007" "LASSO_ACTIVE" "$(echo -n "false" | base64)"
