@@ -3,9 +3,9 @@ transcriptionModel: gpt-4o-mini-transcribe
 baseURL: https://opencode.ai/zen/go/v1
 # baseURL: https://opencode.ai/zen/v1
 contextWindowPerModel:
-  gpt-6-luna: 1050000
-  glm-5.3-flash: 1300000
-  deepseek-v4.1-flash: 1048576
+  gpt-6-luna: 300000
+  glm-5.3-flash: 300000
+  deepseek-v4.1-flash: 300000
 sdkProvider: openai-compatible
 transcriptionSdkProvider: openai
 gateway: opencode
@@ -61,6 +61,9 @@ keymaps:
     ctrl: true
   editpage:
     name: "f"
+    ctrl: true
+  wait-what:
+    name: "?"
     ctrl: true
 promptPrefix: "􀀀   » "
 loadingStateFrames:
