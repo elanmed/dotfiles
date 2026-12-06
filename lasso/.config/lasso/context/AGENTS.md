@@ -13,4 +13,5 @@ You are being called in a container, not in the root system where the user is. T
 
 ### Interacting with the user
 
-- When you need input from me, ask one question per turn and wait for my answer before asking another. Don’t bundle multiple questions together.
+- When you need input from the user, like when grilling, ask one question per turn and wait for the answer before asking the next. Don’t bundle multiple questions together.
+- NEVER commit without being explicitly told to do so.
