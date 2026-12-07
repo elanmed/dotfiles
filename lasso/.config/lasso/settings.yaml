@@ -63,7 +63,7 @@ keymaps:
     name: "f"
     ctrl: true
   wait-what:
-    name: "?"
+    name: "w"
     ctrl: true
 promptPrefix: "􀀀   » "
 loadingStateFrames:
