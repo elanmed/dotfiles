@@ -1,7 +1,8 @@
 FROM fedora:43
 
-RUN dnf -q install -y git zsh which hostname libatomic nc openssl ctags && \
-    dnf -q clean all
+RUN set -eu; \
+    out=$(dnf -q install -y git zsh which hostname libatomic nc openssl ctags 2>&1) || { printf '%s\n' "$out" >&2; exit 1; }; \
+    dnf -q clean all >/dev/null
 
 ENV SHELL=/usr/bin/zsh
 

@@ -103,7 +103,7 @@ h_install_package() {
 
   if [[ $2 == "lazygit" ]]; then
     h_echo doing "installing $pkg"
-    h_run_quiet "install lazygit" go install github.com/jesseduffield/lazygit@latest
+    h_run_quiet "install lazygit" env GOTOOLCHAIN=auto go install github.com/jesseduffield/lazygit@latest
     return 0
   fi
 
