@@ -91,7 +91,6 @@ h_install_package() {
   if [[ $2 == "fzf" ]]; then
     h_echo doing "installing $pkg"
     bash "$HOME/.dotfiles/neovim/.fzf/install" --bin
-    ln -sf "$HOME/.dotfiles/neovim/.fzf/bin/fzf" "$HOME/.local/bin/fzf"
     return 0
   fi
 
