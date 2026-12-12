@@ -62,7 +62,7 @@ echo -n "" >"$HOME/.dotfiles/installed_packages"
 
 h_echo doing "initializing submodules"
 git submodule init
-git submodule update
+git submodule update -q
 git submodule foreach --quiet "bash -c 'source $HOME/.dotfiles/_helpers.sh && h_update_submodule'"
 
 h_install_package "$package_manager" zsh
@@ -105,7 +105,7 @@ fi
 
 h_echo doing "initializing nvm"
 source "$HOME/.nvm/nvm.sh"
-nvm install node >/dev/null
+h_run_quiet "install node" nvm install node
 
 h_echo doing "installing pnpm"
 npm install -g --silent pnpm@latest-11
@@ -113,8 +113,16 @@ npm install -g --silent pnpm@latest-11
 h_echo doing "install bun"
 # bun writes to your zshrc on every install
 chmod a-w "$HOME/.zshrc"
-curl -fsSL https://bun.com/install | bash >/dev/null
+bun_install_log=$(mktemp)
+curl -fsSL https://bun.com/install | bash >/dev/null 2>"$bun_install_log"
+bun_install_status=$?
 chmod u+w "$HOME/.zshrc"
+if [[ $bun_install_status -ne 0 ]]; then
+  cat "$bun_install_log" >&2
+  h_echo error "failed to install bun"
+  exit 1
+fi
+rm -f "$bun_install_log"
 export PATH="$HOME/.bun/bin:$PATH"
 
 h_echo doing "installing lasso deps"

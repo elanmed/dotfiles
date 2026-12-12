@@ -31,6 +31,25 @@ h_echo() {
   esac
 }
 
+# usage: h_run_quiet <description> <command> [args...]
+# keeps stdout and stderr to itself on success, replays stderr on failure
+h_run_quiet() {
+  [[ $# -lt 2 ]] && { h_throw_error "usage: h_run_quiet <description> <command> [args...]"; }
+
+  local description=$1
+  shift
+  local log
+  log=$(mktemp)
+  "$@" >/dev/null 2>"$log"
+  local status=$?
+  if [[ $status -ne 0 ]]; then
+    cat "$log" >&2
+    h_echo error "failed to $description"
+  fi
+  rm -f "$log"
+  return "$status"
+}
+
 # usage: h_resolve_package <package_manager> <canonical_name>
 h_resolve_package() {
   [[ $# -ne 2 ]] && h_throw_error "usage: h_resolve_package <package_manager> <canonical_name>"
@@ -90,7 +109,7 @@ h_install_package() {
 
   if [[ $2 == "fzf" ]]; then
     h_echo doing "installing $pkg"
-    bash "$HOME/.dotfiles/neovim/.fzf/install" --bin
+    bash "$HOME/.dotfiles/neovim/.fzf/install" --bin >/dev/null
     return 0
   fi
 
@@ -201,7 +220,8 @@ h_update_submodule() {
   git checkout -b master origin/master >/dev/null 2>&1 || git checkout master >/dev/null 2>&1
   git fetch origin master -q
   if [[ "$(git rev-parse HEAD)" != "$(git rev-parse origin/master)" ]]; then
-    git pull origin master
+    git pull -q origin master
+    h_echo doing "updated submodule $sm_path"
   else
     h_echo noop "submodule $sm_path is up to date"
   fi
