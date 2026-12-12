@@ -101,31 +101,18 @@ crun() {
     podman machine start >/dev/null 2>&1
   fi
 
-  if h_is_macos; then
-    paste_cmd="pbpaste"
-    copy_cmd="pbcopy"
+  # xclip inside the container talks to the host X server, so the clipboard
+  # needs no bridge; the server only refuses unauthenticated local clients
+  local xauthority="${XAUTHORITY:-$HOME/.Xauthority}"
+  local xauthority_args=()
+  if [[ -f $xauthority ]]; then
+    xauthority_args=(
+      --volume "$xauthority:/root/.xauthority:ro"
+      --env XAUTHORITY=/root/.xauthority
+    )
   else
-    paste_cmd="xclip -selection clipboard -o"
-    copy_cmd="xclip -selection clipboard -in"
+    h_echo noop "no Xauthority at $xauthority, the container clipboard will not reach X"
   fi
-
-  paste_fifo=$(mktemp -u /tmp/paste-fifo.XXXXXX)
-  rm -f "$paste_fifo"
-  mkfifo "$paste_fifo"
-  node "$HOME/.dotfiles/lasso/.local/lib/lasso/scripts/paste-server.ts" "$paste_cmd" >"$paste_fifo" &
-  paste_server_pid="$!"
-  read -r PASTE_PORT <"$paste_fifo"
-  rm -f "$paste_fifo"
-
-  copy_fifo=$(mktemp -u /tmp/copy-fifo.XXXXXX)
-  rm -f "$copy_fifo"
-  mkfifo "$copy_fifo"
-  node "$HOME/.dotfiles/lasso/.local/lib/lasso/scripts/copy-server.ts" "$copy_cmd" >"$copy_fifo" &
-  copy_server_pid="$!"
-  read -r COPY_PORT <"$copy_fifo"
-  rm -f "$copy_fifo"
-
-  trap "kill $paste_server_pid $copy_server_pid 2>/dev/null" EXIT INT TERM
 
   local workspace="/$(basename "$(realpath "$1")")"
   local dir="$1"
@@ -157,9 +144,8 @@ crun() {
 
     --env LASSO_EDIT='lasso-edit __FILE__'
     --env LASSO_HISTORY='nvim -u "$HOME/.dotfiles/neovim/.config/nvim/container.lua" -c "normal! G$" __FILE__'
-    --env LASSO_CLIPBOARD_PASTE="nc --recv-only host.docker.internal $PASTE_PORT"
-    --env COPY_PORT="$COPY_PORT"
-    --env PASTE_PORT="$PASTE_PORT"
+    "${xauthority_args[@]}"
+    --env LASSO_CLIPBOARD_PASTE="xclip -selection clipboard -o"
     --env TERM=xterm-256color
     --env DISPLAY="$DISPLAY"
   )
