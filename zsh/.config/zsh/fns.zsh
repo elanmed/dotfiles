@@ -155,18 +155,20 @@ crun() {
     --volume /tmp/.X11-unix:/tmp/.X11-unix:ro
 
     --env LASSO_EDIT='printf "\033]1337;SetUserVar=%s=%s\007" "LASSO_ACTIVE" "$(echo -n "false" | base64)"
-nvim -u "$HOME/.dotfiles/neovim/.config/nvim/container.lua" -c "normal! G$" -c startinsert! __FILE__
+edit_cmd="nvim -u $HOME/.dotfiles/neovim/.config/nvim/container.lua -c \"normal! G\$\" -c startinsert! __FILE__"
+tmux split-window -v -l 10 "$edit_cmd; tmux wait-for -S lasso-edit" && tmux wait-for lasso-edit
 printf "\033]1337;SetUserVar=%s=%s\007" "LASSO_ACTIVE" "$(echo -n "true" | base64)"'
     --env LASSO_HISTORY='nvim -u "$HOME/.dotfiles/neovim/.config/nvim/container.lua" -c "normal! G$" __FILE__'
     --env LASSO_CLIPBOARD_PASTE="nc --recv-only host.docker.internal $PASTE_PORT"
     --env COPY_PORT="$COPY_PORT"
     --env PASTE_PORT="$PASTE_PORT"
+    --env TERM=xterm-256color
     --env DISPLAY="$DISPLAY"
   )
 
   podman run "${podman_args[@]}" \
     "$distro-container" \
-    zsh -ic 'exec "$@"' zsh "${cmd[@]}"
+    zsh -ic 'exec tmux -f /root/.dotfiles/tmux/.config/tmux/container.conf new-session -A -s lasso "$@"' zsh "${cmd[@]}"
 }
 
 sub_remove() {
