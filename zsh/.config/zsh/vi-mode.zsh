@@ -54,6 +54,9 @@ bindkey -M viins '^i' pop-forwards
 
 autoload -Uz edit-command-line
 zle -N edit-command-line
+zstyle ':zle:edit-command-line' editor nvim \
+  -u "$HOME/.dotfiles/neovim/.config/nvim/container.lua" \
+  --cmd 'au VimEnter * startinsert'
 bindkey -M vicmd '^g' edit-command-line
 bindkey -M viins '^g' edit-command-line
 
