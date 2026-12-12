@@ -151,13 +151,11 @@ crun() {
     --volume "$HOME/.dotfiles/lasso/.config/lasso:/root/.config/lasso"
     --volume "$HOME/.dotfiles/lasso/.local/state/lasso:/root/.local/state/lasso"
     --volume "$HOME/.dotfiles/lasso/.local/share/lasso:/root/.local/share/lasso"
+    --volume "$HOME/.dotfiles/lasso/.local/bin/lasso-edit:/root/.local/bin/lasso-edit:ro"
     --volume "$HOME/.dotfiles/matt-skills/.agents:/root/.agents"
     --volume /tmp/.X11-unix:/tmp/.X11-unix:ro
 
-    --env LASSO_EDIT='printf "\033]1337;SetUserVar=%s=%s\007" "LASSO_ACTIVE" "$(echo -n "false" | base64)"
-edit_cmd="nvim -u $HOME/.dotfiles/neovim/.config/nvim/container.lua -c \"normal! G\$\" -c startinsert! __FILE__"
-tmux split-window -v -l 10 "$edit_cmd; tmux wait-for -S lasso-edit" && tmux wait-for lasso-edit
-printf "\033]1337;SetUserVar=%s=%s\007" "LASSO_ACTIVE" "$(echo -n "true" | base64)"'
+    --env LASSO_EDIT='lasso-edit __FILE__'
     --env LASSO_HISTORY='nvim -u "$HOME/.dotfiles/neovim/.config/nvim/container.lua" -c "normal! G$" __FILE__'
     --env LASSO_CLIPBOARD_PASTE="nc --recv-only host.docker.internal $PASTE_PORT"
     --env COPY_PORT="$COPY_PORT"
