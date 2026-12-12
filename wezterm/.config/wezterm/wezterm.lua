@@ -43,7 +43,7 @@ config.font = wezterm.font_with_fallback {
   "ComicCodeLigatures Nerd Font",
   "Pokemon 151",
 }
-config.font_size = 18.0
+config.font_size = 12.0
 
 local function toggle_pane_height()
   return wezterm.action_callback(function(window, pane)
@@ -86,6 +86,15 @@ local send_keys_or_paste = wezterm.action_callback(function(window, pane)
   end
 end)
 
+local copy_mode_or_tmux = wezterm.action_callback(function(window, pane)
+  -- inside lasso the scrollback lives in tmux, not in wezterm
+  if pane:get_user_vars().LASSO_ACTIVE == "true" then
+    pane:send_text "\x02["
+  else
+    window:perform_action(wezterm.action.ActivateCopyMode, pane)
+  end
+end)
+
 config.leader = { key = "Space", mods = "CTRL" }
 config.keys = {
   { key = "v", mods = cmd_or_ctrl(), action = send_keys_or_paste },
@@ -111,7 +120,7 @@ config.keys = {
   },
   { key = "k", mods = "LEADER|CTRL", action = wezterm.action.ActivatePaneDirection "Up" },
   { key = "j", mods = "LEADER|CTRL", action = wezterm.action.ActivatePaneDirection "Down" },
-  { key = "v", mods = "LEADER|CTRL", action = wezterm.action.ActivateCopyMode },
+  { key = "v", mods = "LEADER|CTRL", action = copy_mode_or_tmux },
   { key = "o", mods = "LEADER|CTRL", action = wezterm.action.TogglePaneZoomState },
   { key = "t", mods = "LEADER|CTRL", action = toggle_pane_height() },
   { key = "l", mods = "LEADER|CTRL", action = wezterm.action.ActivatePaneDirection "Right" },
