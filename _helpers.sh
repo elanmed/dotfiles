@@ -83,8 +83,15 @@ h_install_package() {
   echo "$pkg" >>"$HOME/.dotfiles/installed_packages"
 
   if [[ $2 == "lazygit" ]]; then
-    go install github.com/jesseduffield/lazygit@latest >/dev/null
     h_echo doing "installing $pkg"
+    go install github.com/jesseduffield/lazygit@latest >/dev/null
+    return 0
+  fi
+
+  if [[ $2 == "fzf" ]]; then
+    h_echo doing "installing $pkg"
+    bash "$HOME/.dotfiles/neovim/.fzf/install" --bin
+    ln -sf "$HOME/.dotfiles/neovim/.fzf/bin/fzf" "$HOME/.local/bin/fzf"
     return 0
   fi
 
