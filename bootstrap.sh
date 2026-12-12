@@ -61,7 +61,7 @@ fi
 echo -n "" >"$HOME/.dotfiles/installed_packages"
 
 h_echo doing "initializing submodules"
-git submodule init
+git submodule --quiet init
 git submodule update -q
 git submodule foreach --quiet "bash -c 'source $HOME/.dotfiles/_helpers.sh && h_update_submodule'"
 
@@ -104,7 +104,7 @@ if h_is_macos; then
 fi
 
 h_echo doing "initializing nvm"
-source "$HOME/.nvm/nvm.sh"
+source "$HOME/.nvm/nvm.sh" --no-use
 h_run_quiet "install node" nvm install node
 
 h_echo doing "installing pnpm"

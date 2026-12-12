@@ -103,13 +103,13 @@ h_install_package() {
 
   if [[ $2 == "lazygit" ]]; then
     h_echo doing "installing $pkg"
-    go install github.com/jesseduffield/lazygit@latest >/dev/null
+    h_run_quiet "install lazygit" go install github.com/jesseduffield/lazygit@latest
     return 0
   fi
 
   if [[ $2 == "fzf" ]]; then
     h_echo doing "installing $pkg"
-    bash "$HOME/.dotfiles/neovim/.fzf/install" --bin >/dev/null
+    h_run_quiet "install fzf" bash "$HOME/.dotfiles/neovim/.fzf/install" --bin
     return 0
   fi
 
