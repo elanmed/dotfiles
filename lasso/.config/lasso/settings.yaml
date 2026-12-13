@@ -32,7 +32,7 @@ usageLimit:
   # dollarAmount: 3
   duration: 5h
 suppressToolEditDiffs: true
-editorPaneHeight: 10
+editorPaneHeight: 7
 editOnType: true
 # abcdefghijklmnopqrstuvwxyz
 # ------------m---q----v---z used by the os
