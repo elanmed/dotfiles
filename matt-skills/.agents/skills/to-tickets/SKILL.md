@@ -31,6 +31,8 @@ Break the work into **tracer bullet** tickets.
 - Each slice cuts a narrow but COMPLETE path through every layer (schema, API, UI, tests): vertical, NOT a horizontal slice of one layer
 - A completed slice is demoable or verifiable on its own
 - Each slice is sized to fit in a single fresh context window
+- Each slice is small enough for the user to review the whole diff in one sitting. Judge the size yourself; if the diff would be a slog to read, split the slice
+- Each slice is self-contained: it leaves the repo green, and its work can be committed and pushed on its own
 - Any prefactoring should be done first
 
 </vertical-slice-rules>
@@ -103,3 +105,7 @@ The end-to-end behaviour this ticket makes work, from the user's perspective, no
 </issue-template>
 
 In either form, avoid specific file paths or code snippets: they go stale fast. Exception: if a prototype produced a snippet that encodes a decision more precisely than prose can (state machine, reducer, schema, type shape), inline it and note briefly that it came from a prototype. Trim to the decision-rich parts, not a working demo, just the important bits.
+
+### 6. Stop before implementing
+
+Publishing the tickets is the end of this skill. Ask whether the user wants to implement the first ticket whose blockers are clear, then stop and wait. Do not start implementing, and do not commit anything, unless the user explicitly asks.

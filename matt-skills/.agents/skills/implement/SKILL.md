@@ -12,6 +12,6 @@ Call the Skill tool with "tdd" where possible, at pre-agreed seams.
 
 Run typechecking regularly, single test files regularly, and the full test suite once at the end.
 
-Once done, commit your work to the current branch.
+Leave the work uncommitted in the working tree: do not commit, amend, or push. The user commits.
 
-Then call the Skill tool with "code-review" to review the work. Commit any fixes on top.
+Then call the Skill tool with "code-review" to review the work, and fix what it raises. Leave those fixes uncommitted too, and report that the tree is ready for the user to review and commit.
