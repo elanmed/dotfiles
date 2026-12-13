@@ -33,7 +33,7 @@ usageLimit:
   duration: 5h
 suppressToolEditDiffs: true
 editorPaneHeight: 10
-# editOnType: true
+editOnType: true
 # abcdefghijklmnopqrstuvwxyz
 # ------------m---q----v---z used by the os
 # a-cde--hi----------------- used by native readline
