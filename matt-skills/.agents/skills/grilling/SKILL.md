@@ -10,10 +10,12 @@ Work the tree in **rounds**. The **frontier** is every decision whose prerequisi
 Format a round like so:
 
 ```
-❓︎ **Q1** - **<question title>**: <question body, might be multiple paragraphs, including multiple choices>
+❓︎ **Q1** · ~3/8 - **<question title>**: <question body, might be multiple paragraphs, including multiple choices>
 
 ➡︎ <your recommended answer>
 ```
+
+The `~3/8` is progress: the round you are on, out of the questions the tree currently implies. The `~` marks the denominator as an estimate, not a promise — it drifts as answers open new branches and collapse others, so `~3/9` may become `~4/12`. Show the new number; never quietly rewrite the old one.
 
 Word each question so "yes" accepts your recommended answer.
 
