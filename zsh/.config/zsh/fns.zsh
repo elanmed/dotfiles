@@ -143,7 +143,6 @@ crun() {
     --volume /tmp/.X11-unix:/tmp/.X11-unix:ro
 
     --env LASSO_EDIT='lasso-edit __FILE__'
-    --env LASSO_HISTORY='nvim -u "$HOME/.dotfiles/neovim/.config/nvim/container.lua" -c "normal! G$" __FILE__'
     "${xauthority_args[@]}"
     --env LASSO_CLIPBOARD_PASTE="xclip -selection clipboard -o"
     --env TERM=xterm-256color
@@ -152,7 +151,7 @@ crun() {
 
   podman run "${podman_args[@]}" \
     "$distro-container" \
-    zsh -ic 'exec tmux -f /root/.dotfiles/tmux/.config/tmux/container.conf new-session -A -s lasso "$@"' zsh "${cmd[@]}"
+    "${cmd[@]}"
 }
 
 sub_remove() {
@@ -178,7 +177,7 @@ cagent() {
   h_set_wezterm_user_var "LASSO_ACTIVE" "true"
 
   crun . fedora \
-    node /root/.dotfiles/lasso/.local/lib/lasso/src/index.ts
+    zsh -ic 'exec tmux -f /root/.dotfiles/tmux/.config/tmux/container.conf new-session -A -s lasso node /root/.dotfiles/lasso/.local/lib/lasso/src/index.ts'
   h_set_wezterm_user_var "LASSO_ACTIVE" ""
 }
 

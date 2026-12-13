@@ -12,5 +12,4 @@ set_lasso_active_var() {
 set_lasso_active_var false
 trap 'set_lasso_active_var true' 0
 
-edit_cmd="nvim -u $HOME/.dotfiles/neovim/.config/nvim/container.lua -c \"normal! G\$\" -c startinsert! $1"
-tmux split-window -v -l 10 "$edit_cmd; tmux wait-for -S lasso-edit" && tmux wait-for lasso-edit
+nvim -u "$HOME/.dotfiles/neovim/.config/nvim/container.lua" -c 'normal! G$' -c startinsert! "$1"
