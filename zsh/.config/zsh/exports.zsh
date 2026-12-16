@@ -16,6 +16,9 @@ export PATH="$HOME/.dotfiles/neovim/.config/nvim/language_servers/node_modules/.
 export PATH="$HOME/.dotfiles/neovim/.config/nvim/language_servers/lua-language-server-release/bin:$PATH"
 export PATH="$HOME/.dotfiles/neovim/.fzf/bin:$PATH"
 
+# https://github.com/junegunn/fzf#setting-up-shell-integration
+source <(fzf --zsh)
+
 # https://tech.serhatteker.com/post/2019-12/remove-duplicates-in-path-zsh/
 typeset -U path
 

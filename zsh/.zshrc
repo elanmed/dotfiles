@@ -1,8 +1,5 @@
 #!/bin/zsh
 
-# https://github.com/junegunn/fzf#setting-up-shell-integration
-source <(fzf --zsh)
-
 source "$HOME/.dotfiles/_helpers.sh"
 
 # plugins
