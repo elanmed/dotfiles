@@ -1,11 +1,12 @@
 FROM fedora:43
 
-RUN dnf install -y git zsh which hostname libatomic nc openssl SDL2 glib2 pixman zlib alsa-lib pulseaudio-libs libpng && \
-    dnf clean all
+RUN set -eu; \
+    out=$(dnf install -y git zsh which hostname libatomic nc openssl unzip SDL2 glib2 pixman zlib alsa-lib pulseaudio-libs libpng 2>&1) || { printf '%s\n' "$out" >&2; exit 1; }; \
+    dnf -q clean all >/dev/null
 
 ENV SHELL=/usr/bin/zsh
 
-RUN git clone https://github.com/elanmed/dotfiles ~/.dotfiles && \
+RUN git clone --quiet https://github.com/elanmed/dotfiles ~/.dotfiles && \
     cd ~/.dotfiles && \
     sed -i 's|git@github.com:|https://github.com/|g' .gitmodules
 

@@ -115,7 +115,6 @@ h_echo doing "install bun"
 chmod a-w "$HOME/.zshrc"
 bun_install_log=$(mktemp)
 curl -fsSL https://bun.com/install | bash >/dev/null 2>"$bun_install_log"
-h_run_quiet "install bun canary" bun upgrade --canary
 bun_install_status=$?
 chmod u+w "$HOME/.zshrc"
 if [[ $bun_install_status -ne 0 ]]; then
@@ -125,6 +124,7 @@ if [[ $bun_install_status -ne 0 ]]; then
 fi
 rm -f "$bun_install_log"
 export PATH="$HOME/.bun/bin:$PATH"
+h_run_quiet "install bun canary" bun upgrade --canary
 
 h_echo doing "installing lasso deps"
 pnpm --prefix "$HOME/.dotfiles/lasso/.local/lib/lasso" install --silent --yes
