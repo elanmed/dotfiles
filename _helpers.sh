@@ -254,3 +254,40 @@ h_set_wezterm_user_var() {
   printf "\033]1337;SetUserVar=%s=%s\007" "$1" $(printf '%s' "$2" | base64)
   # printf "\033]1337;SetUserVar=%s=%s\007" "LASSO_ACTIVE" $(echo -n "true" | base64)
 }
+
+# loader -> the names it stubbed; must be an assoc array, otherwise zsh
+# evaluates the subscript arithmeticly and chokes on a non-numeric loader
+typeset -gA _lazy_stubs
+
+# usage: lazy <loader> <name>...
+# defers running <loader> until one of <name>s is first used, then replaces the
+# stub with the real thing and re-runs it. <loader> is a file to source, or a
+# command whose output is sourced.
+lazy() {
+  local loader=$1
+  shift
+  _lazy_stubs[$loader]=$*
+  local name
+  for name in "$@"; do
+    # (q) quotes the values into the stub body, so loaders and names with
+    # spaces or glob characters survive being written back out as source
+    functions[$name]="_lazy_run ${(q)loader} ${(q)name} \"\$@\""
+  done
+}
+
+_lazy_run() {
+  local loader=$1 name=$2
+  shift 2
+  # {=} splits the stored name list into separate arguments
+  unfunction ${=_lazy_stubs[$loader]}
+  unset "_lazy_stubs[$loader]"
+  # plugins loaded lazily (fzf, zsh-z) expect compinit to have run
+  (( $+functions[_lazy_compinit_load] )) && _lazy_compinit_load
+  if [[ -f $loader ]]; then
+    source $loader
+  else
+    # {=} splits the loader, so "fzf --zsh" runs as command + args
+    source <(${=loader})
+  fi
+  $name "$@"
+}

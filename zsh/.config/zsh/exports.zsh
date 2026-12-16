@@ -17,18 +17,18 @@ export PATH="$HOME/.dotfiles/neovim/.config/nvim/language_servers/lua-language-s
 export PATH="$HOME/.dotfiles/neovim/.fzf/bin:$PATH"
 
 # https://github.com/junegunn/fzf#setting-up-shell-integration
-source <(fzf --zsh)
+[[ -n $commands[fzf] ]] && lazy "fzf --zsh" fzf-history-widget fzf-file-widget fzf-cd-widget fzf-completion
 
 # https://tech.serhatteker.com/post/2019-12/remove-duplicates-in-path-zsh/
 typeset -U path
 
-if [[ -f "$HOME/.dotfiles/.desktop_env" ]] && [[ "$(cat "$HOME/.dotfiles/.desktop_env")" == "headless" ]]; then
+if [[ -f "$HOME/.dotfiles/.desktop_env" ]] && [[ "$(<"$HOME/.dotfiles/.desktop_env")" == "headless" ]]; then
   export NVIM_CMD="nvim -u $HOME/.dotfiles/neovim/.config/nvim/barebones.lua"
 else
   export NVIM_CMD="nvim"
 fi
 
-if [[ $_H_OS != "Darwin" ]] && infocmp wezterm &>/dev/null; then
+if [[ $_H_OS != "Darwin" ]] && [[ -f /usr/share/terminfo/w/wezterm || -f $HOME/.terminfo/w/wezterm ]]; then
   export TERM="wezterm"
 fi
 export EDITOR="$NVIM_CMD"
@@ -48,6 +48,6 @@ fi
 
 # https://github.com/nvm-sh/nvm#git-install
 export NVM_DIR="$HOME/.nvm"
-[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
+[[ -s "$NVM_DIR/nvm.sh" ]] && lazy "$NVM_DIR/nvm.sh" nvm node npm npx
 
 export ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE="fg=#969896"

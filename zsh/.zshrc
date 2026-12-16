@@ -5,7 +5,7 @@ source "$HOME/.dotfiles/_helpers.sh"
 # plugins
 [[ -z $DISABLE_ZSH_AUTOSUGGEST ]] && source "$HOME/.dotfiles/zsh/.zsh/zsh-autosuggestions/zsh-autosuggestions.zsh"
 source "$HOME/.dotfiles/zsh/.zsh/base16-shell/base16-shell.plugin.zsh"
-source "$HOME/.dotfiles/zsh/.zsh/zsh-z/zsh-z.plugin.zsh"
+[[ -s "$HOME/.dotfiles/zsh/.zsh/zsh-z/zsh-z.plugin.zsh" ]] && lazy "$HOME/.dotfiles/zsh/.zsh/zsh-z/zsh-z.plugin.zsh" z zshz
 source "$HOME/.dotfiles/zsh/.config/zsh/supercharge.zsh"
 
 base16_tomorrow-night
@@ -26,5 +26,3 @@ set +a
 # https://github.com/zsh-users/zsh-syntax-highlighting#why-must-zsh-syntax-highlightingzsh-be-sourced-at-the-end-of-the-zshrc-file
 source "$HOME/.dotfiles/zsh/.zsh/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"
 
-# bun completions
-[ -s "$HOME/.bun/_bun" ] && source "$HOME/.bun/_bun"
