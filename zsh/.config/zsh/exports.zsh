@@ -49,5 +49,12 @@ fi
 # https://github.com/nvm-sh/nvm#git-install
 export NVM_DIR="$HOME/.nvm"
 [[ -s "$NVM_DIR/nvm.sh" ]] && lazy "$NVM_DIR/nvm.sh" nvm node npm npx
+# nvm.sh is lazy, so its PATH entry has to be added here: children (tmux panes,
+# editors, lasso) exec node straight from PATH instead of via these stubs
+# (N) makes the glob expand to nothing when no version is installed, (n) sorts
+# numerically so v26.15.0 beats v26.5.0 and [-1] is the newest
+nvm_vers=("$NVM_DIR"/versions/node/*(Nn))
+[[ -n $nvm_vers ]] && export PATH="${nvm_vers[-1]}/bin:$PATH"
+unset nvm_vers
 
 export ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE="fg=#969896"
