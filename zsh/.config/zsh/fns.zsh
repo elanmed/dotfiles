@@ -1,7 +1,6 @@
 #!/bin/zsh
 
 # https://unix.stackexchange.com/a/310553
-setopt +o nomatch
 unalias ls 2>/dev/null
 ls() {
   if [[ $_H_OS == "Linux" ]]; then
@@ -13,13 +12,13 @@ ls() {
 
 lsa() {
   if [[ $_H_OS == "Linux" ]]; then
-    command ls -a --color=tty --group-directories-first
+    command ls -a --color=tty --group-directories-first "$@"
   else
-    command ls -a --color=tty
+    command ls -a -G "$@"
   fi
 }
 
-unalias z
+unalias z 2>/dev/null
 # need `function`
 # https://github.com/ohmyzsh/ohmyzsh/issues/6723#issue-313463147
 function z {
@@ -34,9 +33,8 @@ function z {
 
 cd() {
   local before="$PWD"
-  builtin cd "$@"
-  if [[ $before == $PWD ]] && return 1;
-  ls
+  builtin cd "$@" || return 1
+  [[ $before == $PWD ]] || ls
 }
 
 copy() {
@@ -47,33 +45,48 @@ copy() {
   fi
 }
 
+copy_text() {
+  print -rn -- "$1" | copy
+}
+
 abspath() {
   local abs_path="$(realpath "$1")"
-  echo "$abs_path" | copy
-  echo "$abs_path"
+  copy_text "$abs_path"
+  print -r -- "$abs_path"
 }
 
 cb() {
-  local branch="$(git symbolic-ref HEAD | cut -d '/' -f 3)"
-  echo "$branch" | copy
+  local branch="$(git symbolic-ref --short HEAD 2>/dev/null)"
+  [[ -n $branch ]] || {
+    h_echo error "not in a git repository"
+    return 1
+  }
+  copy_text "$branch"
 }
 
 # misc
 # https://gist.github.com/SheldonWangRJT/8d3f44a35c8d1386a396b9b49b43c385#solution
 gif() {
-  GIF_FILE="$1.gif"
-  ffmpeg -i "$1" -pix_fmt rgb8 -r 10 "$GIF_FILE"
-  gifsicle --optimize=3 "$GIF_FILE" --output "$GIF_FILE"
+  # (:r) strips a trailing extension, so clip.mp4 -> clip.gif
+  local gif_file="${1:r}.gif"
+  ffmpeg -i "$1" -pix_fmt rgb8 -r 10 "$gif_file"
+  gifsicle --optimize=3 "$gif_file" --output "$gif_file"
 }
 
 killp() {
-  kill -9 "$(lsof -t -i:$1)"
+  # (f) splits the newline-separated pid list into one element per line
+  local -a pids=(${(f)"$(lsof -t -i:$1)"})
+  if [[ ${#pids} -eq 0 ]]; then
+    h_echo error "no process listening on $1"
+    return 1
+  fi
+  kill -9 "${pids[@]}"
 }
 
 cbuild() {
   if [[ $1 != "ubuntu" ]] && [[ $1 != "fedora" ]] && [[ $1 != "pebble" ]]; then
     h_echo error "usage: cbuild {ubuntu,fedora,pebble}"
-    exit 1
+    return 1
   fi
 
   h_require_root_env "cbuild"
@@ -86,13 +99,13 @@ cbuild() {
 
 crun() {
   if [[ -z $1 ]]; then
-    h_echo error "usage: crun <directory> {ubuntu,fedora} [command...]"
-    exit 1
+    h_echo error "usage: crun <directory> {ubuntu,fedora,pebble} [command...]"
+    return 1
   fi
 
   if [[ $2 != "ubuntu" ]] && [[ $2 != "fedora" ]] && [[ $2 != "pebble" ]]; then
     h_echo error "usage: crun <directory> {ubuntu,fedora,pebble} [command...]"
-    exit 1
+    return 1
   fi
 
   h_require_root_env "crun"
@@ -114,7 +127,7 @@ crun() {
     h_echo noop "no Xauthority at $xauthority, the container clipboard will not reach X"
   fi
 
-  local workspace="/$(basename "$(realpath "$1")")"
+  local workspace="$(basename "$(realpath "$1")")"
   local dir="$1"
   local distro="$2"
   shift 2
@@ -150,7 +163,7 @@ crun() {
   )
 
   podman run "${podman_args[@]}" \
-    "$distro-container" \
+    "${distro}-container" \
     "${cmd[@]}"
 }
 
@@ -158,12 +171,12 @@ sub_remove() {
   local name="$1"
   [[ -z $name ]] && {
     h_echo error "usage: sub_remove <path>"
-    exit 1
+    return 1
   }
 
   [[ -d ".git/modules/$name" ]] || {
     h_echo error "module data not found: .git/modules/$name"
-    exit 1
+    return 1
   }
 
   git submodule deinit --force "$name" || return 1
@@ -237,12 +250,13 @@ firmware-upgrade() {
 }
 
 way() {
+  setopt localtraps
   rotate-portrait
   cage waydroid show-full-ui &
-  cage_pid=$!
+  local cage_pid=$!
   sleep 1
   wmctrl -r :ACTIVE: -b add,maximized_vert,maximized_horz
-  trap 'kill -9 -$cage_pid' INT
+  trap "kill -9 -$cage_pid; rotate-landscape" INT
   wait $cage_pid
   rotate-landscape
 }
