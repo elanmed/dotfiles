@@ -111,20 +111,27 @@ h_echo doing "installing pnpm"
 npm install -g --silent pnpm@latest-11
 
 h_echo doing "install bun"
-# bun writes to your zshrc on every install
-chmod a-w "$HOME/.zshrc"
+# bun appends to ~/.zshrc on every install, and ~/.zshrc is a stow symlink to the
+# repo: snapshot and restore it instead of chmod-ing (which root ignores)
+zshrc_snapshot=$(mktemp)
+[[ -e "$HOME/.zshrc" ]] && cp "$HOME/.zshrc" "$zshrc_snapshot"
+restore_zshrc() { [[ -s "$zshrc_snapshot" ]] && cp "$zshrc_snapshot" "$HOME/.zshrc"; }
 bun_install_log=$(mktemp)
 curl -fsSL https://bun.com/install | bash >/dev/null 2>"$bun_install_log"
 bun_install_status=$?
-chmod u+w "$HOME/.zshrc"
+restore_zshrc
 if [[ $bun_install_status -ne 0 ]]; then
   cat "$bun_install_log" >&2
+  rm -f "$zshrc_snapshot" "$bun_install_log"
   h_echo error "failed to install bun"
   exit 1
 fi
 rm -f "$bun_install_log"
 export PATH="$HOME/.bun/bin:$PATH"
 h_run_quiet "install bun canary" bun upgrade --canary
+restore_zshrc
+rm -f "$zshrc_snapshot"
+[[ -e "$HOME/.zshrc" && \$zshrc_snapshot ]]
 
 h_echo doing "installing lasso deps"
 pnpm --prefix "$HOME/.dotfiles/lasso/.local/lib/lasso" install --silent --yes
