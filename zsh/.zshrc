@@ -1,13 +1,7 @@
 #!/bin/zsh
 
 # https://github.com/junegunn/fzf#setting-up-shell-integration
-# cache fzf shell integration to avoid process substitution on every startup
-_fzf_zsh_cache="$HOME/.cache/fzf-zsh.zsh"
-if [[ ! -f $_fzf_zsh_cache ]] || [[ fzf -nt $_fzf_zsh_cache ]]; then
-  fzf --zsh >"$_fzf_zsh_cache" 2>/dev/null
-fi
-[[ -f $_fzf_zsh_cache ]] && source "$_fzf_zsh_cache"
-unset _fzf_zsh_cache
+source <(fzf --zsh)
 
 source "$HOME/.dotfiles/_helpers.sh"
 
