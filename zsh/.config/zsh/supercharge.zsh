@@ -6,12 +6,12 @@ autoload -Uz compinit
 zstyle ':completion:*' menu yes select
 zstyle ':completion:*' matcher-list '' 'm:{a-zA-Z}={A-Za-z}' 'r:|=*' 'l:|=* r:|=*'
 zmodload zsh/complist
-_comp_options+=(globdots) # Include hidden files.
 if [[ -n "$HOME/.zcompdump"(N.mh+24) ]]; then
   compinit
 else
   compinit -C
 fi
+_comp_options+=(globdots) # Include hidden files.
 
 unsetopt BEEP
 setopt AUTO_CD
@@ -21,8 +21,8 @@ setopt EXTENDED_GLOB
 setopt APPEND_HISTORY
 
 HISTFILE="$HOME/.zsh_history"
-HISTSIZE=1000
-SAVEHIST=1000
+HISTSIZE=10000
+SAVEHIST=10000
 
 # Colors
 autoload -Uz colors && colors
