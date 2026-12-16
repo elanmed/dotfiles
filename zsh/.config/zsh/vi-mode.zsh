@@ -3,7 +3,7 @@
 bindkey -v
 export KEYTIMEOUT=1
 
-bindkey -M viins '^y' autosuggest-execute
+(( $+functions[_zsh_autosuggest_start] )) && bindkey -M viins '^y' autosuggest-execute
 bindkey -M menuselect '^[' undo # cancel menuselect in vim mode
 bindkey -M menuselect 'k' vi-up-line-or-history
 bindkey -M menuselect 'j' vi-down-line-or-history
@@ -36,12 +36,9 @@ push-backwards() {
   zle reset-prompt
 }
 pop-forwards() {
-  popd >/dev/null 2>&1
-  if [[ $? -eq 1 ]]; then
-    echo
-    ls
-    echo -en "${red}Can't move forwards${no_color}"
-    zle accept-line
+  if ! popd >/dev/null 2>&1; then
+    zle -M "Can't move forwards"
+    return 1
   fi
   zle reset-prompt
 }
@@ -62,7 +59,7 @@ bindkey -M viins '^g' edit-command-line
 
 vi-yank-clipboard() {
   zle vi-yank
-  echo "$CUTBUFFER" | copy
+  copy_text "$CUTBUFFER"
 }
 zle -N vi-yank-clipboard
 bindkey -M vicmd y vi-yank-clipboard
@@ -73,14 +70,16 @@ fzf-git-branch() {
     return 1
   fi
   local branch="$(git branch --format='%(refname:short)' | fzf --height=40% --reverse)"
-  zle reset-prompt
   if [[ -z $branch ]] && return 1
-  LBUFFER="$LBUFFER$branch"
+  if [[ -n $LBUFFER && $LBUFFER[-1] != ' ' ]]; then
+    LBUFFER+=' '
+  fi
+  LBUFFER+="$branch"
   return 0
 }
 zle -N fzf-git-branch
-bindkey -M vicmd '^b' fzf-git-branch
-bindkey -M viins '^b' fzf-git-branch
+bindkey -M vicmd '^k' fzf-git-branch
+bindkey -M viins '^k' fzf-git-branch
 
 # https://sheerun.net/2014/03/21/how-to-boost-your-vim-productivity/
 fg-widget() {
@@ -93,7 +92,8 @@ fg-widget() {
   fi
 }
 zle -N fg-widget
-bindkey '^z' fg-widget
+bindkey -M vicmd '^z' fg-widget
+bindkey -M viins '^z' fg-widget
 
 # https://thevaluable.dev/zsh-install-configure-mouseless/
 cursor_mode() {

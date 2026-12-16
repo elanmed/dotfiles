@@ -28,4 +28,4 @@ SAVEHIST=10000
 autoload -Uz colors && colors
 
 # bindings
-bindkey '^H' backward-kill-word # Ctrl + Backspace to delete a whole word.
+bindkey '^[^?' backward-kill-word # Alt + Backspace to delete a whole word.
