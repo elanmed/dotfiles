@@ -281,8 +281,6 @@ _lazy_run() {
   # {=} splits the stored name list into separate arguments
   unfunction ${=_lazy_stubs[$loader]}
   unset "_lazy_stubs[$loader]"
-  # plugins loaded lazily (fzf, zsh-z) expect compinit to have run
-  (( $+functions[_lazy_compinit_load] )) && _lazy_compinit_load
   if [[ -f $loader ]]; then
     source $loader
   else
