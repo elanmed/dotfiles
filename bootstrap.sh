@@ -115,7 +115,7 @@ h_echo doing "install bun"
 # repo: snapshot and restore it instead of chmod-ing (which root ignores)
 zshrc_snapshot=$(mktemp)
 [[ -e "$HOME/.zshrc" ]] && cp "$HOME/.zshrc" "$zshrc_snapshot"
-restore_zshrc() { [[ -s "$zshrc_snapshot" ]] && cp "$zshrc_snapshot" "$HOME/.zshrc"; }
+restore_zshrc() { [[ -s $zshrc_snapshot ]] && cp "$zshrc_snapshot" "$HOME/.zshrc"; }
 bun_install_log=$(mktemp)
 curl -fsSL https://bun.com/install | bash >/dev/null 2>"$bun_install_log"
 bun_install_status=$?
@@ -128,7 +128,6 @@ if [[ $bun_install_status -ne 0 ]]; then
 fi
 rm -f "$bun_install_log"
 export PATH="$HOME/.bun/bin:$PATH"
-h_run_quiet "install bun canary" bun upgrade --canary
 restore_zshrc
 rm -f "$zshrc_snapshot"
 [[ -e "$HOME/.zshrc" && \$zshrc_snapshot ]]
