@@ -11,7 +11,9 @@ RUN git clone --quiet https://github.com/elanmed/dotfiles ~/.dotfiles && \
     sed -i 's|git@github.com:|https://github.com/|g' .gitmodules
 
 RUN cd ~/.dotfiles && bash bootstrap.sh -p dnf -d headless
-RUN . ~/.dotfiles/nvm/.nvm/nvm.sh && nvm install --lts
-RUN curl -LsSf https://astral.sh/uv/install.sh | sh
-RUN ~/.local/bin/uv tool install pebble-tool
-RUN . ~/.dotfiles/nvm/.nvm/nvm.sh && ~/.local/bin/pebble sdk install latest
+RUN set -eu; \
+    quiet() { out=$("$@" 2>&1) || { printf '%s\n' "$out" >&2; exit 1; }; }; \
+    quiet sh -c '. ~/.dotfiles/nvm/.nvm/nvm.sh && nvm install --lts'; \
+    quiet sh -c 'curl -LsSf https://astral.sh/uv/install.sh | sh'; \
+    quiet ~/.local/bin/uv tool install pebble-tool; \
+    quiet sh -c '. ~/.dotfiles/nvm/.nvm/nvm.sh && ~/.local/bin/pebble sdk install latest'
