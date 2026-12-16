@@ -64,8 +64,14 @@ h_resolve_package() {
     brew:nc)
       echo "netcat"
       ;;
+    dnf:nc)
+      echo "nmap-ncat"
+      ;;
     brew:bats)
       echo "bats-core"
+      ;;
+    brew:golang)
+      echo "go"
       ;;
     *)
       echo "$2"
@@ -97,26 +103,37 @@ h_has_package() {
 h_install_package() {
   [[ $# -ne 2 ]] && h_throw_error "usage: h_install_package <package_manager> <package>"
 
-  local pkg
+  local pkg installOutput status
   pkg=$(h_resolve_package "$1" "$2")
-  echo "$pkg" >>"$HOME/.dotfiles/installed_packages"
-
-  if [[ $2 == "lazygit" ]]; then
-    h_echo doing "installing $pkg"
-    h_run_quiet "install lazygit" env GOTOOLCHAIN=auto go install github.com/jesseduffield/lazygit@latest
-    return 0
-  fi
-
-  if [[ $2 == "fzf" ]]; then
-    h_echo doing "installing $pkg"
-    h_run_quiet "install fzf" bash "$HOME/.dotfiles/neovim/.fzf/install" --bin
-    return 0
-  fi
 
   if h_has_package "$1" "$2"; then
     h_echo noop "already has $pkg"
-    return 0
+    h_post_install "$1" "$2"
+    return
   fi
+
+  case "$2" in
+    lazygit)
+      if command -v lazygit >/dev/null 2>&1; then
+        h_echo noop "already has $pkg"
+        return 0
+      fi
+      h_echo doing "installing $pkg"
+      h_run_quiet "install lazygit" env GOTOOLCHAIN=auto go install github.com/jesseduffield/lazygit@latest || return
+      echo "$pkg" >>"$HOME/.dotfiles/installed_packages"
+      return 0
+      ;;
+    fzf)
+      if command -v fzf >/dev/null 2>&1; then
+        h_echo noop "already has $pkg"
+        return 0
+      fi
+      h_echo doing "installing $pkg"
+      h_run_quiet "install fzf" bash "$HOME/.dotfiles/neovim/.fzf/install" --bin || return
+      echo "$pkg" >>"$HOME/.dotfiles/installed_packages"
+      return 0
+      ;;
+  esac
 
   h_echo doing "installing $pkg"
 
@@ -131,28 +148,46 @@ h_install_package() {
       installOutput=$(sudo apt-get install "$pkg" -y 2>&1)
       ;;
   esac
+  status=$?
 
   # package managers write most of their output to stderr too
-  if [[ $? -ne 0 ]]; then
-    echo "$installOutput"
+  if [[ $status -ne 0 ]]; then
+    echo "$installOutput" >&2
+    h_echo error "failed to install $pkg"
+    return "$status"
   fi
 
+  echo "$pkg" >>"$HOME/.dotfiles/installed_packages"
   h_post_install "$1" "$2"
 }
 
-# usage: h_post_install <package_manager> <canonical_name>
+# usage: h_post_install <package_manager> <package_name>
 # handles post-install steps like symlinking renamed binaries (e.g. apt's fdfind → fd)
 h_post_install() {
-  [[ $# -ne 2 ]] && h_throw_error "usage: h_post_install <package_manager> <canonical_name>"
+  [[ $# -ne 2 ]] && h_throw_error "usage: h_post_install <package_manager> <package_name>"
 
+  local target binary
   case "$1:$2" in
     apt:fd)
-      ln -sf "$(command -v fdfind)" "$HOME/.local/bin/fd"
+      target=fd
+      binary=$(command -v fdfind)
       ;;
     apt:bat)
-      ln -sf "$(command -v batcat)" "$HOME/.local/bin/bat"
+      target=bat
+      binary=$(command -v batcat)
+      ;;
+    *)
+      return 0
       ;;
   esac
+
+  if [[ -z $binary ]]; then
+    h_echo error "cannot find the $2 binary to link as $target"
+    return 1
+  fi
+
+  mkdir -p "$HOME/.local/bin"
+  ln -sf "$binary" "$HOME/.local/bin/$target"
 }
 
 # usage: h_uninstall_package <package_manager> <package>
