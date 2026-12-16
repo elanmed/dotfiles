@@ -7,6 +7,7 @@ RUN set -eu; \
 
 RUN echo 'debconf debconf/frontend select Noninteractive' | debconf-set-selections
 ENV SHELL=/usr/bin/zsh
+ENV LANG=C.UTF-8
 
 RUN git clone --quiet https://github.com/elanmed/dotfiles "$HOME/.dotfiles" && \
     cd ~/.dotfiles && \
