@@ -5,14 +5,15 @@
 setopt PROMPT_SUBST
 
 randicon() {
-  pokemon_count=151
-  first_codepoint=0x100000
+  local pokemon_count=151
+  local first_codepoint=0x100000
 
-  random_offset=$((RANDOM % pokemon_count))
-  codepoint=$((first_codepoint + random_offset))
-  codepoint_hex=$(printf '%08x' "$codepoint")
+  local random_offset=$((RANDOM % pokemon_count))
+  local codepoint=$((first_codepoint + random_offset))
+  local codepoint_hex=$(printf '%08x' "$codepoint")
 
-  printf "\U${codepoint_hex}"
+  # a non-UTF-8 locale can't print these; drop the icon rather than error
+  printf "\U${codepoint_hex}" 2>/dev/null
 }
 
 if h_is_podman; then
@@ -23,35 +24,46 @@ else
   _prompt_dir_color="yellow"
 fi
 
-if h_is_macos; then
-  _battery_percent=""
-else
-  percent="$(cat /sys/class/power_supply/BAT*/capacity)"
-  charging="$(cat /sys/class/power_supply/AC/online 2>/dev/null)"
+# prompt battery icons are 1-indexed, so the thresholds map to 1..4
+prompt_battery_icon() {
+  local percent=$1
+  local charging=$2
 
-  icons_charging=("󰢟" "󱊤" "󱊥" "󱊦")
-  icons_discharging=("󰂎" "󱊡" "󱊢" "󱊣")
+  local icons_charging=("󰢟" "󱊤" "󱊥" "󱊦")
+  local icons_discharging=("󰂎" "󱊡" "󱊢" "󱊣")
 
-  icon=""
-  if [[ -n $percent ]]; then
-    idx=$((percent > 75 ? 3 : percent > 50 ? 2 : percent > 25 ? 1 : 0))
-    if [[ $charging -eq 1 ]]; then
-      icon="${icons_charging[$idx]}"
-    else
-      icon="${icons_discharging[$idx]}"
-    fi
-  fi
-
-  _battery_percent="at %F{green}$icon $(cat /sys/class/power_supply/BAT*/capacity)%%%f"
-fi
-
-prompt_git_branch() {
-  local branch
-  branch=$(git symbolic-ref HEAD 2>/dev/null | cut -d '/' -f 3)
-  if [[ -n $branch ]]; then
-    echo "on %F{magenta} $branch%f"
+  local idx=$((percent > 75 ? 4 : percent > 50 ? 3 : percent > 25 ? 2 : 1))
+  if [[ $charging == 1 ]]; then
+    print -rn -- "${icons_charging[$idx]}"
+  else
+    print -rn -- "${icons_discharging[$idx]}"
   fi
 }
 
-PROMPT='%B%F{'$_prompt_dir_color'}%~%f%b $(prompt_git_branch) '$_battery_percent'
+prompt_battery() {
+  # (N) is null_glob: no match leaves the array empty, not a literal pattern
+  local capacity=(/sys/class/power_supply/BAT*/capacity(N))
+  [[ ${#capacity} -eq 0 ]] && return 0
+
+  # $(<file) reads the file's contents without forking cat
+  local percent="$(<${capacity[1]})"
+  [[ -n $percent ]] || return 0
+
+  local online=(/sys/class/power_supply/A*/online(N))
+  local charging=""
+  [[ ${#online} -gt 0 ]] && charging="$(<${online[1]})"
+
+  local icon="$(prompt_battery_icon "$percent" "$charging")"
+  print -rn -- "at %F{green}$icon ${percent}%%%f"
+}
+
+prompt_git_branch() {
+  local branch
+  branch=$(git symbolic-ref --short HEAD 2>/dev/null)
+  if [[ -n $branch ]]; then
+    print -rn -- "on %F{magenta} $branch%f"
+  fi
+}
+
+PROMPT='%B%F{'$_prompt_dir_color'}%~%f%b $(prompt_git_branch) $(prompt_battery)
 '$_prompt_prefix'  :: '
