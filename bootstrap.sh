@@ -61,9 +61,9 @@ fi
 echo -n "" >"$HOME/.dotfiles/installed_packages"
 
 h_echo doing "initializing submodules"
-git submodule --quiet init
-git submodule update -q
-git submodule foreach --quiet "bash -c 'source $HOME/.dotfiles/_helpers.sh && h_update_submodule'"
+git -C "$HOME/.dotfiles" submodule --quiet init
+git -C "$HOME/.dotfiles" submodule update -q
+git -C "$HOME/.dotfiles" submodule foreach --quiet "bash -c 'source $HOME/.dotfiles/_helpers.sh && h_update_submodule'"
 
 h_install_package "$package_manager" zsh
 
@@ -74,8 +74,8 @@ if ! h_string_includes "$SHELL" "zsh"; then
   exit 0
 fi
 
-source "./_install_packages.sh" "$package_manager" "$desktop_env"
-source "./_stow.sh" "$desktop_env"
+source "$HOME/.dotfiles/_install_packages.sh" "$package_manager" "$desktop_env"
+source "$HOME/.dotfiles/_stow.sh" "$desktop_env"
 
 if h_array_includes "$desktop_env" "${gui_desktop_envs[@]}"; then
   h_echo doing "bootstrapping fonts"
@@ -117,20 +117,25 @@ zshrc_snapshot=$(mktemp)
 [[ -e "$HOME/.zshrc" ]] && cp "$HOME/.zshrc" "$zshrc_snapshot"
 restore_zshrc() { [[ -s $zshrc_snapshot ]] && cp "$zshrc_snapshot" "$HOME/.zshrc"; }
 bun_install_log=$(mktemp)
-curl -fsSL https://bun.com/install | bash >/dev/null 2>"$bun_install_log"
+bun_installer=$(mktemp)
+if ! curl -fsSL https://bun.com/install -o "$bun_installer"; then
+  rm -f "$zshrc_snapshot" "$bun_install_log" "$bun_installer"
+  h_echo error "failed to download the bun installer"
+  exit 1
+fi
+bash "$bun_installer" >/dev/null 2>"$bun_install_log"
 bun_install_status=$?
 restore_zshrc
 if [[ $bun_install_status -ne 0 ]]; then
   cat "$bun_install_log" >&2
-  rm -f "$zshrc_snapshot" "$bun_install_log"
+  rm -f "$zshrc_snapshot" "$bun_install_log" "$bun_installer"
   h_echo error "failed to install bun"
   exit 1
 fi
-rm -f "$bun_install_log"
+rm -f "$bun_install_log" "$bun_installer"
 export PATH="$HOME/.bun/bin:$PATH"
 restore_zshrc
 rm -f "$zshrc_snapshot"
-[[ -e "$HOME/.zshrc" && \$zshrc_snapshot ]]
 
 h_echo doing "installing lasso deps"
 pnpm --prefix "$HOME/.dotfiles/lasso/.local/lib/lasso" install --silent --yes
