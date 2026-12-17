@@ -1,3 +1,12 @@
 #!/bin/bash
-
-fd --type file --type symlink --absolute-path "$@" --exec sh -c 'printf "\nFILENAME: %s\n\n" "$1"; cat "$1"' _ {}
+# usage: fdcat [pattern] [path...], e.g. `fdcat . ~/.dotfiles`
+fd --type file --type symlink --absolute-path --print0 -- "$@" |
+  while IFS= read -r -d '' file; do
+    printf 'FILENAME: %s\n\n' "$file"
+    if [[ $(tr -dc '\0' <"$file" | wc -c) -gt 0 ]]; then
+      printf '[binary file, %s bytes]\n' "$(wc -c <"$file")"
+    else
+      cat "$file"
+    fi
+    printf '\n'
+  done
