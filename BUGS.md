@@ -24,29 +24,6 @@ indistinguishable from success for CI (the Containerfiles set `ENV SHELL=/usr/bi
 already running, both errors go to `/dev/null`, and neither status is checked — a genuine failure is
 indistinguishable from a no-op. Guard on `podman machine inspect` / `|| true` and surface failures.
 
-### 21. macOS fonts copy can fail silently — medium
-
-`bootstrap.sh:85-88`: `cp -r "$font_dir" "$HOME/Library/Fonts/"` with no `mkdir -p` (fresh mac
-accounts) and no status check.
-
-### 22. Terminfo fetch leaks its temp file — medium
-
-`bootstrap.sh:92-96`: the `&&` chain stops on the first failure, leaving `$tempfile` behind and
-continuing with a missing terminfo entry and no warning.
-
-### 23. Smaller `bootstrap.sh` issues — low
-
-- `installed_packages` is truncated at 56-61 before any installs happen, and `installed_packages_prev`
-  is only written when the file already exists, so the "diff prev log and current log" step (137-140)
-  is meaningless on first run and misleading on later runs given bug 1.
-- `zsh -c "zcompile '$file'"` (154-157) interpolates the path into a single-quoted shell string
-  (breaks on a quote in the path) and discards failures.
-- `h_run_quiet "install node" nvm install node` only works because `nvm` is a sourced _function_ and
-  `h_run_quiet` invokes it in the current shell without a subshell; that also means the PATH change
-  leaks out of a "quiet" helper. Fragile if it is ever wrapped in a subshell or pipeline.
-- The exit status of `bash "$HOME/.dotfiles/neovim/.config/nvim/bootstrap.sh"` (135) is ignored.
-- `chsh -s "$(command -v zsh)"` does not verify `command -v zsh` returned anything.
-
 ---
 
 ## `uninstall.sh`
