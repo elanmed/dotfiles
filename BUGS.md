@@ -8,53 +8,7 @@ Verified by reading the scripts and, where cheap, by running the code (`cat_dir 
 
 ---
 
-## `_stow.sh`
-
-### 13. `stow` failures are ignored — medium
-
-`_stow.sh:8-13`. `stow` returns non-zero on conflicts (e.g. a real `~/.zshrc` left behind by a bun
-install, or a pre-existing `~/.config/tmux`), prints to stderr, and the loop carries on. The
-bootstrap then appears to have succeeded with untracked dotfiles.
-
-### 14. `headless` gets no tmux config — medium
-
-`_stow.sh:5-6`: `tmux` is in `gui_desktop_dirs`, so headless installs (i.e. every container) never
-get `~/.config/tmux/tmux.conf`. The container agents pass `-f .../container.conf` explicitly, but
-the default config and the `tsrc` alias are missing there.
-
-### 15. Smaller `_stow.sh` issues — low
-
-- No `--restow`/`-R`: files deleted or renamed in the repo leave stale symlinks in `$HOME`.
-- The `mate` branch (22-27) runs `sudo mkdir -p /etc/keyd` + `ln -sf` unconditionally, with no
-  exit-status check and no `h_is_podman` guard.
-
----
-
 ## `bootstrap.sh`
-
-### 16. Sourced child scripts use relative paths — high
-
-`bootstrap.sh:77-78` (`source "./_install_packages.sh"`, `source "./_stow.sh"`) while everything
-else uses `$HOME/.dotfiles/...`. Running `bash ~/.dotfiles/bootstrap.sh` from anywhere but
-`~/.dotfiles` fails _after_ the script has already written `.desktop_env`, truncated
-`installed_packages` and updated submodules. Fix: source `"$HOME/.dotfiles/_install_packages.sh"`.
-
-### 17. `chmod a-w "$HOME/.zshrc"` edits the repo file — high
-
-`bootstrap.sh:115-119`. `~/.zshrc` is a stow symlink, so `chmod a-w` follows it and makes
-`zsh/.zshrc` in the repo read-only; `chmod u+w` then only restores user-write, permanently dropping
-group/other write bits from a `664`/`666` file, and if the run is interrupted the tracked file stays
-read-only. If `~/.zshrc` happens not to exist (stow failed, bug 13) `chmod` fails silently and bun
-creates a real `~/.zshrc`, which then conflicts with stow forever after. Save and restore the mode,
-guard the file's existence, or stop the installer from touching the rc file (`--no-modify-path`-style
-flag / pre-set `BUN_INSTALL`).
-
-### 18. `curl | bash` pipelines cannot fail — high
-
-`bootstrap.sh:117` (bun) and `neovim/.config/nvim/bootstrap.sh:115` (rustup). `set -o pipefail` is
-commented out everywhere, so when `curl` fails, `sh`/`bash` receives empty input and exits 0:
-`bun_install_status` is 0, no error is printed, the subsequent `pnpm`/`cargo` steps fail with the
-real cause hidden. Check the download separately (`curl -fsSL -o "$tmp"` then `bash "$tmp"`).
 
 ### 19. The zsh login-shell check can loop or misfire — medium
 
@@ -171,9 +125,9 @@ and the script continues to install rustup on top of a broken install.
 
 ### 40. Rust/stylua steps cannot report failure — high
 
-`bootstrap.sh:115` `curl ... | sh` cannot fail (pipefail, see bug 18), and `h_run_quiet "install
-stylua" cargo install stylua --features luajit` (123) has no `command -v stylua` guard (it recompiles
-every bootstrap) and its non-zero status is discarded, so the script exits 0 with no stylua.
+`h_run_quiet "install stylua" cargo install stylua --features luajit` (123) has no `command -v
+stylua` guard (it recompiles every bootstrap) and its non-zero status is discarded, so the script
+exits 0 with no stylua.
 
 ### 41. Smaller nvim-bootstrap issues — medium/low
 
