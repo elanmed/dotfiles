@@ -26,42 +26,7 @@ indistinguishable from a no-op. Guard on `podman machine inspect` / `|| true` an
 
 ---
 
-## `scripts/.local/bin/fdcat`
-
-### 29. Arguments are not defended with `--` — medium
-
-`fdcat:3` puts `"$@"` straight before `--exec`. A lone path is treated by fd as a _pattern_
-(`fdcat ~/.dotfiles` → `The search pattern '...' contains a path-separation character and will not
-lead to any search results`), and any pattern beginning with `-` is parsed as a flag
-(`fdcat -weird` → `unexpected argument '-w'`). Needs `--` plus a documented `fdcat . <path>` form
-(verified both failures).
-
-### 30. Binary and no-trailing-newline files — low
-
-`cat "$1"` dumps binaries raw, and the leading `\n` in the `printf` hides whether a file ended with
-a newline.
-
----
-
 ## `neovim/.config/nvim/bootstrap.sh`
-
-### 36. The working Lua language server is deleted before verification — high
-
-`neovim/.config/nvim/bootstrap.sh:96` runs `rm -rf "$lua_ls_dir"` before the download and the
-checksum check, so a network failure, a `jq` hiccup or a hash mismatch leaves the machine with no
-language server at all. Download to a temp file, verify, extract to a temp dir, then swap.
-
-### 37. Checksum verification fails when the API has no `digest` — high
-
-`bootstrap.sh:86,103-107` relies on the GitHub release asset's `digest` field. For assets without
-one, `jq` yields `null` (or nothing) and `[[ $actual_sha != "$expected_sha" ]]` is always true: the
-download is deleted and the script exits 1. Add a specific error message when there's no digest
-
-### 39. The LuaLS download is not checked — high
-
-`bootstrap.sh:98`: `curl --silent --location --output "$lua_ls_tar" "$download_url"` has no `--fail`
-and no status check; a 404/500 HTML body is written into the tarball, `tar` fails, `set -e` is off,
-and the script continues to install rustup on top of a broken install.
 
 ### 40. Rust/stylua steps cannot report failure — high
 
