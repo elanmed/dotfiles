@@ -14,19 +14,19 @@ h_echo() {
 
   case "$1" in
     "error")
-      printf "%b\n" "${red}$2${no_color}" >&2
+      printf "%b%s%b\n" "${red}" "$2" "${no_color}" >&2
       ;;
     "query")
-      printf "%b\n" "${green}$2${no_color}"
+      printf "%b%s%b\n" "${green}" "$2" "${no_color}"
       ;;
     "noop")
-      printf "%b\n" "${blue}$2${no_color}"
+      printf "%b%s%b\n" "${blue}" "$2" "${no_color}"
       ;;
     "doing")
-      printf "%b\n" "${purple}$2${no_color}"
+      printf "%b%s%b\n" "${purple}" "$2" "${no_color}"
       ;;
     *)
-      h_throw_error "usage: h_echo <mode> <message>"
+      h_throw_error "invalid h_echo mode: $1"
       ;;
   esac
 }
@@ -34,7 +34,7 @@ h_echo() {
 # usage: h_run_quiet <description> <command> [args...]
 # keeps stdout and stderr to itself on success, replays stderr on failure
 h_run_quiet() {
-  [[ $# -lt 2 ]] && { h_throw_error "usage: h_run_quiet <description> <command> [args...]"; }
+  [[ $# -lt 2 ]] && h_throw_error "usage: h_run_quiet <description> <command> [args...]"
 
   local description=$1
   shift
@@ -84,7 +84,7 @@ h_has_package() {
   [[ $# -ne 2 ]] && h_throw_error "usage: h_has_package <package_manager> <package>"
 
   local pkg
-  pkg=$(h_resolve_package "$1" "$2")
+  pkg=$(h_resolve_package "$1" "$2") || return 1
 
   case "$1" in
     brew)
@@ -104,7 +104,7 @@ h_install_package() {
   [[ $# -ne 2 ]] && h_throw_error "usage: h_install_package <package_manager> <package>"
 
   local pkg installOutput status
-  pkg=$(h_resolve_package "$1" "$2")
+  pkg=$(h_resolve_package "$1" "$2") || return 1
 
   if h_has_package "$1" "$2"; then
     h_echo noop "already has $pkg"
@@ -146,6 +146,10 @@ h_install_package() {
       ;;
     apt)
       installOutput=$(sudo apt-get install "$pkg" -y 2>&1)
+      ;;
+    *)
+      h_echo error "unknown package manager: $1"
+      return 1
       ;;
   esac
   status=$?
@@ -195,32 +199,83 @@ h_uninstall_package() {
   [[ $# -ne 2 ]] && h_throw_error "usage: h_uninstall_package <package_manager> <package>"
 
   local pkg
-  pkg=$(h_resolve_package "$1" "$2")
+  pkg=$(h_resolve_package "$1" "$2") || return 1
 
-  h_echo doing "uninstalling $pkg"
+  if h_has_package "$1" "$2"; then
+    h_echo doing "uninstalling $pkg"
 
-  case "$1" in
-    brew)
-      brew uninstall "$pkg" >/dev/null
-      ;;
-    dnf)
-      sudo dnf remove "$pkg" -y >/dev/null
-      ;;
-    apt)
-      sudo apt-get remove "$pkg" -y >/dev/null
+    case "$1" in
+      brew)
+        h_run_quiet "uninstall $pkg" brew uninstall "$pkg" || return
+        ;;
+      dnf)
+        h_run_quiet "uninstall $pkg" sudo dnf remove "$pkg" -y || return
+        ;;
+      apt)
+        h_run_quiet "uninstall $pkg" sudo apt-get remove "$pkg" -y || return
+        ;;
+      *)
+        h_echo error "unknown package manager: $1"
+        return 1
+        ;;
+    esac
+
+    h_post_uninstall "$1" "$2"
+    return
+  fi
+
+  # lazygit comes from `go install` and fzf from its own installer, so $1
+  # cannot remove them; tell the user to follow those instructions instead
+  case "$2" in
+    lazygit | fzf)
+      if command -v "$2" >/dev/null 2>&1; then
+        h_echo noop "$pkg was not installed by $1; see the $2 uninstall instructions"
+        return 0
+      fi
       ;;
   esac
+
+  h_echo noop "does not have $pkg"
+}
+
+# usage: h_post_uninstall <package_manager> <package_name>
+# undoes the h_post_install symlinks
+h_post_uninstall() {
+  [[ $# -ne 2 ]] && h_throw_error "usage: h_post_uninstall <package_manager> <package_name>"
+
+  local target
+  case "$1:$2" in
+    apt:fd)
+      target=fd
+      ;;
+    apt:bat)
+      target=bat
+      ;;
+    *)
+      return 0
+      ;;
+  esac
+
+  rm -f "$HOME/.local/bin/$target"
 }
 
 # usage: h_throw_error <error_message>
+# aborts the shell it runs in (the script, or the command substitution's subshell);
+# in an interactive top-level shell it only returns non-zero, since fns.zsh calls
+# these helpers from the prompt
 h_throw_error() {
-  [[ $# -ne 1 ]] && {
+  if [[ $# -ne 1 ]]; then
     printf "%b\n" "${red}usage: h_throw_error <error_message>${no_color}" >&2
-    kill -INT $$
-  }
+  else
+    h_echo error "$1"
+  fi
 
-  h_echo error "$1"
-  kill -INT $$
+  # `$-` holds the shell's option flags: an `i` means interactive, and only a
+  # top-level interactive shell (subshell depth 0) must survive the error
+  if [[ $- == *i* && ${BASH_SUBSHELL:-${ZSH_SUBSHELL:-0}} -eq 0 ]]; then
+    return 1
+  fi
+  exit 1
 }
 
 # usage: h_array_includes <needle> <items...>
@@ -230,6 +285,7 @@ h_array_includes() {
   local needle="$1"
   shift # remove the first argument
   local array=("$@")
+  local item
 
   for item in "${array[@]}"; do
     if [[ $item == "$needle" ]]; then

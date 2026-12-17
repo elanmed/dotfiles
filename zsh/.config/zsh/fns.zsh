@@ -89,7 +89,7 @@ cbuild() {
     return 1
   fi
 
-  h_require_root_env "cbuild"
+  h_require_root_env "cbuild" || return 1
   if h_is_macos; then
     podman machine start 2>/dev/null
   fi
@@ -108,7 +108,7 @@ crun() {
     return 1
   fi
 
-  h_require_root_env "crun"
+  h_require_root_env "crun" || return 1
 
   if h_is_macos; then
     podman machine start >/dev/null 2>&1
@@ -186,7 +186,7 @@ sub_remove() {
 }
 
 cagent() {
-  h_require_root_env "cagent"
+  h_require_root_env "cagent" || return 1
   h_set_wezterm_user_var "LASSO_ACTIVE" "true"
 
   crun . fedora \
@@ -195,7 +195,7 @@ cagent() {
 }
 
 chat() {
-  h_require_root_env "chat"
+  h_require_root_env "chat" || return 1
   cd "$(mktemp -d)" && cagent
   exit
 }
