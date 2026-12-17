@@ -82,17 +82,20 @@ if h_array_includes "$desktop_env" "${gui_desktop_envs[@]}"; then
   if [[ "$(uname -s)" == "Linux" ]]; then
     fc-cache -f
   else
+    mkdir -p "$HOME/Library/Fonts"
     for font_dir in "$HOME/.dotfiles/fonts/.local/share/fonts/"*; do
       [[ -e $font_dir ]] || continue
-      cp -r "$font_dir" "$HOME/Library/Fonts/"
+      cp -r "$font_dir" "$HOME/Library/Fonts/" || h_throw_error "failed to copy $font_dir"
     done
   fi
 
   h_echo doing "fetching terminfo"
-  tempfile=$(mktemp) &&
-    curl -so "$tempfile" "https://raw.githubusercontent.com/wezterm/wezterm/main/termwiz/data/wezterm.terminfo" &&
-    tic -x -o "$HOME/.terminfo" "$tempfile" &&
-    rm "$tempfile"
+  tempfile=$(mktemp)
+  curl -fso "$tempfile" "https://raw.githubusercontent.com/wezterm/wezterm/main/termwiz/data/wezterm.terminfo" &&
+    tic -x -o "$HOME/.terminfo" "$tempfile"
+  terminfo_status=$?
+  rm -f "$tempfile"
+  [[ $terminfo_status -eq 0 ]] || h_throw_error "failed to install the wezterm terminfo entry"
 fi
 
 # h_install_package "$package_manager" wezterm
@@ -105,7 +108,13 @@ fi
 
 h_echo doing "initializing nvm"
 source "$HOME/.nvm/nvm.sh" --no-use
-h_run_quiet "install node" nvm install node
+nvm_log=$(mktemp)
+nvm install node >/dev/null 2>"$nvm_log" || {
+  cat "$nvm_log" >&2
+  rm -f "$nvm_log"
+  h_throw_error "failed to install node"
+}
+rm -f "$nvm_log"
 
 h_echo doing "installing pnpm"
 npm install -g --silent pnpm@latest-11
@@ -144,7 +153,8 @@ h_echo doing "generating vim-js manifest"
 npm --prefix "$HOME/.dotfiles/neovim/.local/lib/vim-js" run gen-manifest chrome >/dev/null
 
 h_echo doing "bootstrapping neovim"
-bash "$HOME/.dotfiles/neovim/.config/nvim/bootstrap.sh" -p "$package_manager" -d "$desktop_env"
+bash "$HOME/.dotfiles/neovim/.config/nvim/bootstrap.sh" -p "$package_manager" -d "$desktop_env" ||
+  h_throw_error "failed to bootstrap neovim"
 
 if [[ -e "$HOME/.dotfiles/installed_packages_prev" ]]; then
   h_echo doing "diffing prev log and current log"
@@ -165,5 +175,5 @@ done
 
 for file in "${zsh_files[@]}"; do
   [[ -f $file ]] || continue
-  zsh -c "zcompile '$file'" >/dev/null
+  zsh -c 'zcompile "$1"' zsh "$file" >/dev/null || h_echo error "failed to compile $file"
 done
