@@ -17,7 +17,9 @@ export PATH="$HOME/.dotfiles/neovim/.config/nvim/language_servers/lua-language-s
 export PATH="$HOME/.dotfiles/neovim/.fzf/bin:$PATH"
 
 # https://github.com/junegunn/fzf#setting-up-shell-integration
-[[ -n $commands[fzf] ]] && lazy "fzf --zsh" fzf-history-widget fzf-file-widget fzf-cd-widget fzf-completion
+[[ -n $commands[fzf] ]] &&
+  lazy --widget "$HOME/.dotfiles/zsh/.config/zsh/fzf.zsh" \
+    fzf-history-widget fzf-file-widget fzf-cd-widget fzf-completion
 
 # https://tech.serhatteker.com/post/2019-12/remove-duplicates-in-path-zsh/
 typeset -U path

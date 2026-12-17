@@ -351,10 +351,17 @@ h_set_wezterm_user_var() {
 typeset -gA _lazy_stubs
 
 # usage: lazy <loader> <name>...
+# usage: lazy --widget <loader> <widget>...
 # defers running <loader> until one of <name>s is first used, then replaces the
 # stub with the real thing and re-runs it. <loader> is a file to source, or a
-# command whose output is sourced.
+# command whose output is sourced. --widget also registers each name as a zle
+# widget, since zle only calls functions in its own widget table
 lazy() {
+  local widgets
+  if [[ $1 == --widget ]]; then
+    widgets=1
+    shift
+  fi
   local loader=$1
   shift
   _lazy_stubs[$loader]=$*
@@ -363,6 +370,7 @@ lazy() {
     # (q) quotes the values into the stub body, so loaders and names with
     # spaces or glob characters survive being written back out as source
     functions[$name]="_lazy_run ${(q)loader} ${(q)name} \"\$@\""
+    [[ -n $widgets ]] && zle -N $name
   done
 }
 
