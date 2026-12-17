@@ -26,44 +26,7 @@ indistinguishable from a no-op. Guard on `podman machine inspect` / `|| true` an
 
 ---
 
-## `uninstall.sh`
-
-### 24. It removes `zsh` and `podman` — high
-
-`installed_packages` contains `zsh` (logged by bootstrap) and `podman`; the loop removes them in
-file order, so `zsh` goes first — while the user's login shell _is_ zsh — and the podman machine is
-left behind. There is no `h_has_package` gate, no confirmation, and no protection for packages the
-system needs.
-
-### 25. The read loop shares stdin with the commands it runs — high
-
-`uninstall.sh:55-57`: `while read` feeds from `installed_packages` while `sudo dnf remove` /
-`apt-get remove` / `brew uninstall` inherit that same stdin. Anything that prompts on stdin eats
-the remainder of the package list, silently skipping packages. Add `< /dev/null` to the
-`h_uninstall_package` call (or `exec 3<file; read -u 3`).
-
-### 26. It only undoes the package-manager half — medium
-
-Nothing reverses: the stow symlinks (`stow -D`), `~/.local/bin/{fd,bat,nvim}`,
-`/etc/keyd/default.conf`, `~/.terminfo`, `~/Library/Fonts/*`, `~/.local/share/nvvm`, `~/.bun`,
-`~/.cargo`/rustup, `~/.config/nvim/language_servers`, the nvm node versions, or the `.zwc`
-compilations. `installed_packages` is never rewritten either, so a second run re-attempts everything
-(and, with the duplicate `fzf` entry from bug 1, runs `brew uninstall fzf` twice).
-
-### 27. Smaller `uninstall.sh` issues — low
-
-- No `-d`/desktop_env argument, so it cannot know which stow packages to remove (bug 26).
-- Failures (package not installed, sudo denied) are printed and ignored; the script's exit status is
-  the last command's, so it reports success either way.
-
----
-
 ## `scripts/.local/bin/fdcat`
-
-### 28. `--type file` skips symlinks, which is everything in `$HOME` — medium
-
-`fdcat:3`. `fd --type file` matches regular files only, so `fdcat` run over stowed dotfiles (e.g.
-`~/.zshrc -> .dotfiles/zsh/.zshrc`) finds nothing. Use `--type file --type symlink`.
 
 ### 29. Arguments are not defended with `--` — medium
 
