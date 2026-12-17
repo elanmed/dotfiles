@@ -153,7 +153,7 @@ h_echo doing "generating vim-js manifest"
 npm --prefix "$HOME/.dotfiles/neovim/.local/lib/vim-js" run gen-manifest chrome >/dev/null
 
 h_echo doing "bootstrapping neovim"
-bash "$HOME/.dotfiles/neovim/.config/nvim/bootstrap.sh" -p "$package_manager" -d "$desktop_env" ||
+bash "$HOME/.dotfiles/neovim/.config/nvim/bootstrap.sh" -p "$package_manager" ||
   h_throw_error "failed to bootstrap neovim"
 
 if [[ -e "$HOME/.dotfiles/installed_packages_prev" ]]; then
