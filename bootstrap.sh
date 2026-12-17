@@ -58,7 +58,7 @@ if [[ -e "$HOME/.dotfiles/installed_packages" ]]; then
   h_echo doing "backing up current log"
   cp "$HOME/.dotfiles/installed_packages" "$HOME/.dotfiles/installed_packages_prev"
 fi
-echo -n "" >"$HOME/.dotfiles/installed_packages"
+printf '' >"$HOME/.dotfiles/installed_packages"
 
 h_echo doing "initializing submodules"
 git -C "$HOME/.dotfiles" submodule --quiet init
@@ -75,7 +75,7 @@ if ! h_string_includes "$SHELL" "zsh"; then
 fi
 
 source "$HOME/.dotfiles/_install_packages.sh" "$package_manager" "$desktop_env"
-source "$HOME/.dotfiles/_stow.sh" "$desktop_env"
+source "$HOME/.dotfiles/_stow.sh" "$desktop_env" stow
 
 if h_array_includes "$desktop_env" "${gui_desktop_envs[@]}"; then
   h_echo doing "bootstrapping fonts"
