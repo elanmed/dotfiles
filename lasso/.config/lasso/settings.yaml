@@ -24,16 +24,10 @@ pricingPerModel:
     outputPerMillion: 1.2
     cacheReadPerMillion: 0.03
 usageLimit:
-  # deepseek-v4.1-flash
-  dollarAmount: 20
-  # glm-5.3-flash
-  # dollarAmount: 12
   # gpt-6-luna
   # dollarAmount: 3
   duration: 5h
 suppressToolEditDiffs: true
-editorPaneHeight: 7
-editOnType: false
 # abcdefghijklmnopqrstuvwxyz
 # ------------m---q----v---z used by the os
 # a-cde--hi----------------- used by native readline
