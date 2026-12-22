@@ -76,15 +76,21 @@ local function toggle_pane_height(window, pane)
   end
 end
 
+local pane_height_expanded = false
+
 local send_keys_or_paste = wezterm.action_callback(function(window, pane)
   if pane:get_user_vars().LASSO_ACTIVE == "true" then
     pane:send_text "\x16"
+    -- lasso opens its editor pane asynchronously and then focuses it, so wait
+    -- before growing it
+    wezterm.time.call_after(0.1, function()
+      pane_height_expanded = true
+      pane:send_text "\x02\x14"
+    end)
   else
     window:perform_action(wezterm.action.PasteFrom "Clipboard", pane)
   end
 end)
-
-local pane_height_expanded = false
 
 local toggle_pane_height_or_tmux = wezterm.action_callback(function(window, pane)
   -- inside lasso the panes live in tmux, not in wezterm. LASSO_ACTIVE is
