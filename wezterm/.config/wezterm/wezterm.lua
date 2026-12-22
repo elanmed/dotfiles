@@ -76,15 +76,12 @@ local function toggle_pane_height(window, pane)
   end
 end
 
-local pane_height_expanded = false
-
 local send_keys_or_paste = wezterm.action_callback(function(window, pane)
   if pane:get_user_vars().LASSO_ACTIVE == "true" then
     pane:send_text "\x16"
     -- lasso opens its editor pane asynchronously and then focuses it, so wait
     -- before growing it
     wezterm.time.call_after(0.1, function()
-      pane_height_expanded = true
       pane:send_text "\x02\x14"
     end)
   else
@@ -97,9 +94,9 @@ local toggle_pane_height_or_tmux = wezterm.action_callback(function(window, pane
   -- "false" while the lasso editor pane (nvim) has focus, so any value counts
   local lasso_active = pane:get_user_vars().LASSO_ACTIVE
   if lasso_active and lasso_active ~= "" then
-    pane_height_expanded = not pane_height_expanded
-    -- tmux's prefix + C-t and prefix + C-r, bound in container.conf
-    pane:send_text(pane_height_expanded and "\x02\x14" or "\x02\x12")
+    -- tmux's prefix + C-t, bound in container.conf, toggles the focused pane
+    -- by its own height, so there is no state to track here
+    pane:send_text "\x02\x14"
   else
     toggle_pane_height(window, pane)
   end
