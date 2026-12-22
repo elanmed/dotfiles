@@ -28,6 +28,7 @@ spendTracking:
   # dollarAmount: 3
   window: 12h
 suppressToolEditDiffs: true
+editorPaneHeight: 4
 # abcdefghijklmnopqrstuvwxyz
 # ------------m---q----v---z used by the os
 # a-cde--hi----------------- used by native readline
