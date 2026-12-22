@@ -45,37 +45,35 @@ config.font = wezterm.font_with_fallback {
 }
 config.font_size = 12.0
 
-local function toggle_pane_height()
-  return wezterm.action_callback(function(window, pane)
-    local is_top_pane = true
-    for _, pane_info in ipairs(window:active_tab():panes_with_info()) do
-      if pane_info.pane:pane_id() == pane:pane_id() then
-        is_top_pane = pane_info.top == 0
-        break
-      end
+local function toggle_pane_height(window, pane)
+  local is_top_pane = true
+  for _, pane_info in ipairs(window:active_tab():panes_with_info()) do
+    if pane_info.pane:pane_id() == pane:pane_id() then
+      is_top_pane = pane_info.top == 0
+      break
     end
+  end
 
-    local grow_direction = is_top_pane and "Down" or "Up"
-    local shrink_direction = is_top_pane and "Up" or "Down"
+  local grow_direction = is_top_pane and "Down" or "Up"
+  local shrink_direction = is_top_pane and "Up" or "Down"
 
-    local curr_height = pane:get_dimensions().viewport_rows
-    local max_height = window:active_tab():get_size().rows
+  local curr_height = pane:get_dimensions().viewport_rows
+  local max_height = window:active_tab():get_size().rows
 
-    local half_max_height = math.floor(max_height / 2)
+  local half_max_height = math.floor(max_height / 2)
 
-    if curr_height > half_max_height then
-      -- shrinks by this amount
-      window:perform_action(
-        wezterm.action.AdjustPaneSize { shrink_direction, curr_height - half_max_height },
-        pane
-      )
-    else
-      window:perform_action(
-        wezterm.action.AdjustPaneSize { grow_direction, max_height - curr_height },
-        pane
-      )
-    end
-  end)
+  if curr_height > half_max_height then
+    -- shrinks by this amount
+    window:perform_action(
+      wezterm.action.AdjustPaneSize { shrink_direction, curr_height - half_max_height },
+      pane
+    )
+  else
+    window:perform_action(
+      wezterm.action.AdjustPaneSize { grow_direction, max_height - curr_height },
+      pane
+    )
+  end
 end
 
 local send_keys_or_paste = wezterm.action_callback(function(window, pane)
@@ -83,6 +81,21 @@ local send_keys_or_paste = wezterm.action_callback(function(window, pane)
     pane:send_text "\x16"
   else
     window:perform_action(wezterm.action.PasteFrom "Clipboard", pane)
+  end
+end)
+
+local pane_height_expanded = false
+
+local toggle_pane_height_or_tmux = wezterm.action_callback(function(window, pane)
+  -- inside lasso the panes live in tmux, not in wezterm. LASSO_ACTIVE is
+  -- "false" while the lasso editor pane (nvim) has focus, so any value counts
+  local lasso_active = pane:get_user_vars().LASSO_ACTIVE
+  if lasso_active and lasso_active ~= "" then
+    pane_height_expanded = not pane_height_expanded
+    -- tmux's prefix + C-t and prefix + C-r, bound in container.conf
+    pane:send_text(pane_height_expanded and "\x02\x14" or "\x02\x12")
+  else
+    toggle_pane_height(window, pane)
   end
 end)
 
@@ -122,7 +135,7 @@ config.keys = {
   { key = "j", mods = "LEADER|CTRL", action = wezterm.action.ActivatePaneDirection "Down" },
   { key = "v", mods = "LEADER|CTRL", action = copy_mode_or_tmux },
   { key = "o", mods = "LEADER|CTRL", action = wezterm.action.TogglePaneZoomState },
-  { key = "t", mods = "LEADER|CTRL", action = toggle_pane_height() },
+  { key = "t", mods = "LEADER|CTRL", action = toggle_pane_height_or_tmux },
   { key = "l", mods = "LEADER|CTRL", action = wezterm.action.ActivatePaneDirection "Right" },
   { key = "h", mods = "LEADER|CTRL", action = wezterm.action.ActivatePaneDirection "Left" },
   { key = "Enter", mods = "SHIFT", action = wezterm.action.SendString "\x16\n" },
