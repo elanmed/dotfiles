@@ -83,30 +83,63 @@ killp() {
   kill -9 "${pids[@]}"
 }
 
+# resolves a distro name or containerfile path to a containerfile path
+_c_containerfile() {
+  case $1 in
+    ubuntu|fedora|pebble)
+      print -r -- "$HOME/.dotfiles/containers/.containerfiles/$1/Containerfile"
+      ;;
+    *)
+      realpath "$1" 2>/dev/null
+      ;;
+  esac
+}
+
+# image tag for a resolved containerfile path
+_c_tag() {
+  local base="$(basename "$1")"
+  if [[ $base == Containerfile || $base == Containerfile.* ]]; then
+    print -r -- "$(basename "$(dirname "$1")")-container"
+  else
+    print -r -- "${base%.*}-container"
+  fi
+}
+
+# cbuild {ubuntu,fedora,pebble} | <path to containerfile>
 cbuild() {
-  if [[ $1 != "ubuntu" ]] && [[ $1 != "fedora" ]] && [[ $1 != "pebble" ]]; then
-    h_echo error "usage: cbuild {ubuntu,fedora,pebble}"
+  if [[ -z $1 ]]; then
+    h_echo error "usage: cbuild {ubuntu,fedora,pebble} | <path to containerfile>"
     return 1
   fi
+
+  local containerfile=$(_c_containerfile "$1")
+  if [[ ! -f $containerfile ]]; then
+    h_echo error "no containerfile at ${containerfile:-$1}"
+    return 1
+  fi
+  local tag=$(_c_tag "$containerfile")
 
   h_require_root_env "cbuild" || return 1
   if h_is_macos; then
     podman machine start 2>/dev/null
   fi
-  podman build --tag "$1-container" --no-cache "$HOME/.dotfiles/containers/.containerfiles/$1"
+  podman build --tag "$tag" --no-cache -f "$containerfile" "$(dirname "$containerfile")"
   podman image prune --force
 }
 
+# crun <directory> {ubuntu,fedora,pebble} | <path to containerfile> [command...]
 crun() {
-  if [[ -z $1 ]]; then
-    h_echo error "usage: crun <directory> {ubuntu,fedora,pebble} [command...]"
+  if [[ -z $1 ]] || [[ -z $2 ]]; then
+    h_echo error "usage: crun <directory> {ubuntu,fedora,pebble} | <path to containerfile> [command...]"
     return 1
   fi
 
-  if [[ $2 != "ubuntu" ]] && [[ $2 != "fedora" ]] && [[ $2 != "pebble" ]]; then
-    h_echo error "usage: crun <directory> {ubuntu,fedora,pebble} [command...]"
+  local containerfile=$(_c_containerfile "$2")
+  if [[ ! -f $containerfile ]]; then
+    h_echo error "no containerfile at ${containerfile:-$2}"
     return 1
   fi
+  local tag=$(_c_tag "$containerfile")
 
   h_require_root_env "crun" || return 1
 
@@ -129,7 +162,6 @@ crun() {
 
   local workspace="$(basename "$(realpath "$1")")"
   local dir="$1"
-  local distro="$2"
   shift 2
   local cmd=("$@")
   [[ ${#cmd[@]} -eq 0 ]] && cmd=("zsh")
@@ -163,7 +195,7 @@ crun() {
   )
 
   podman run "${podman_args[@]}" \
-    "${distro}-container" \
+    "$tag" \
     "${cmd[@]}"
 }
 
