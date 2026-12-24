@@ -187,9 +187,28 @@ sub_remove() {
 
 cagent() {
   h_require_root_env "cagent" || return 1
+
+  local containerfile="fedora"
+  while [[ $# -gt 0 ]]; do
+    case "$1" in
+    -c)
+      if [[ -z $2 ]]; then
+        h_echo error "usage: cagent [-c {ubuntu,fedora,pebble}]"
+        return 1
+      fi
+      containerfile="$2"
+      shift 2
+      ;;
+    *)
+      h_echo error "usage: cagent [-c {ubuntu,fedora,pebble}]"
+      return 1
+      ;;
+    esac
+  done
+
   h_set_wezterm_user_var "LASSO_ACTIVE" "true"
 
-  crun . fedora \
+  crun . "$containerfile" \
     zsh -ic 'exec tmux -f /root/.dotfiles/tmux/.config/tmux/container.conf new-session -A -s lasso node /root/.dotfiles/lasso/.local/lib/lasso/src/index.ts'
   h_set_wezterm_user_var "LASSO_ACTIVE" ""
 }
