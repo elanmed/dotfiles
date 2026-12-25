@@ -14,4 +14,6 @@ Run typechecking regularly, single test files regularly, and the full test suite
 
 Leave the work uncommitted in the working tree: do not commit, amend, or push. The user commits.
 
-Then call the Skill tool with "code-review" to review the work, and fix what it raises. Leave those fixes uncommitted too, and report that the tree is ready for the user to review and commit.
+Then call the Skill tool with "code-review" to review the work, and fix what it raises. Leave those fixes uncommitted too.
+
+Mark the ticket resolved in the issue tracker, and do any cleanup the tracker doc calls for (on a local markdown tracker, resolving the last ticket in a spec deletes the ticket files). Then report that the tree is ready for the user to review and commit.
