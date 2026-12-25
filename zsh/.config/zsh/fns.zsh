@@ -127,16 +127,17 @@ cbuild() {
   podman image prune --force
 }
 
-# crun <directory> {ubuntu,fedora,pebble} | <path to containerfile> [command...]
+# crun <directory> [{ubuntu,fedora,pebble} | <path to containerfile>] [command...]
 crun() {
-  if [[ -z $1 ]] || [[ -z $2 ]]; then
-    h_echo error "usage: crun <directory> {ubuntu,fedora,pebble} | <path to containerfile> [command...]"
+  if [[ -z $1 ]]; then
+    h_echo error "usage: crun <directory> [{ubuntu,fedora,pebble} | <path to containerfile>] [command...]"
     return 1
   fi
 
-  local containerfile=$(_c_containerfile "$2")
+  local distro=${2:-fedora}
+  local containerfile=$(_c_containerfile "$distro")
   if [[ ! -f $containerfile ]]; then
-    h_echo error "no containerfile at ${containerfile:-$2}"
+    h_echo error "no containerfile at ${containerfile:-$distro}"
     return 1
   fi
   local tag=$(_c_tag "$containerfile")
@@ -162,8 +163,7 @@ crun() {
 
   local workspace="$(basename "$(realpath "$1")")"
   local dir="$1"
-  shift 2
-  local cmd=("$@")
+  local cmd=("${@[3,-1]}")
   [[ ${#cmd[@]} -eq 0 ]] && cmd=("zsh")
 
   local podman_args=(
@@ -217,10 +217,10 @@ sub_remove() {
   git config --remove-section "submodule.$name" 2>/dev/null
 }
 
-# cagent <directory> {ubuntu,fedora,pebble} | <path to containerfile>
+# cagent <directory> [{ubuntu,fedora,pebble} | <path to containerfile>]
 cagent() {
-  if [[ -z $1 ]] || [[ -z $2 ]]; then
-    h_echo error "usage: cagent <directory> {ubuntu,fedora,pebble} | <path to containerfile>"
+  if [[ -z $1 ]]; then
+    h_echo error "usage: cagent <directory> [{ubuntu,fedora,pebble} | <path to containerfile>]"
     return 1
   fi
 
