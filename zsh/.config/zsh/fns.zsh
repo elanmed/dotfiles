@@ -175,6 +175,9 @@ crun() {
     --rm
     # disable SELinux so the container can read/write mounted volumes
     --security-opt label=disable
+    # share the host network namespace, so anything listening on localhost in
+    # the container is reachable at localhost on the host
+    --network=host
     # cd "$workspace" on load
     --workdir "/mounted/$workspace"
     # bind the host dir on the left of the : to the container dir on the right side of the :
