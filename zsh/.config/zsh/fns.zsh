@@ -86,7 +86,7 @@ killp() {
 # resolves a distro name or containerfile path to a containerfile path
 _c_containerfile() {
   case $1 in
-    ubuntu|fedora|pebble)
+    ubuntu | fedora | pebble)
       print -r -- "$HOME/.dotfiles/containers/.containerfiles/$1/Containerfile"
       ;;
     *)
@@ -217,37 +217,25 @@ sub_remove() {
   git config --remove-section "submodule.$name" 2>/dev/null
 }
 
+# cagent <directory> {ubuntu,fedora,pebble} | <path to containerfile>
 cagent() {
-  h_require_root_env "cagent" || return 1
+  if [[ -z $1 ]] || [[ -z $2 ]]; then
+    h_echo error "usage: cagent <directory> {ubuntu,fedora,pebble} | <path to containerfile>"
+    return 1
+  fi
 
-  local containerfile="fedora"
-  while [[ $# -gt 0 ]]; do
-    case "$1" in
-    -c)
-      if [[ -z $2 ]]; then
-        h_echo error "usage: cagent [-c {ubuntu,fedora,pebble}]"
-        return 1
-      fi
-      containerfile="$2"
-      shift 2
-      ;;
-    *)
-      h_echo error "usage: cagent [-c {ubuntu,fedora,pebble}]"
-      return 1
-      ;;
-    esac
-  done
+  h_require_root_env "cagent" || return 1
 
   h_set_wezterm_user_var "LASSO_ACTIVE" "true"
 
-  crun . "$containerfile" \
+  crun "$1" "$2" \
     zsh -ic 'exec tmux -f /root/.dotfiles/tmux/.config/tmux/container.conf new-session -A -s lasso node /root/.dotfiles/lasso/.local/lib/lasso/src/index.ts'
   h_set_wezterm_user_var "LASSO_ACTIVE" ""
 }
 
 chat() {
   h_require_root_env "chat" || return 1
-  cd "$(mktemp -d)" && cagent
+  cd "$(mktemp -d)" && cagent . fedora
   exit
 }
 
