@@ -31,7 +31,7 @@ Break the work into **tracer bullet** tickets.
 - Each slice cuts a narrow but COMPLETE path through every layer (schema, API, UI, tests): vertical, NOT a horizontal slice of one layer
 - A completed slice is demoable or verifiable on its own
 - Each slice is sized to fit in a single fresh context window
-- Each slice is small enough for the user to review the whole diff in one sitting. Judge the size yourself; if the diff would be a slog to read, split the slice
+- Each slice is small enough for a human to review the whole diff comfortably in one sitting, read in one pass without strain. If it would be a slog, split it — a narrower vertical path, or less scope
 - Each slice is self-contained: it leaves the repo green, and its work can be committed and pushed on its own
 - Any prefactoring should be done first
 
@@ -48,10 +48,11 @@ Present the proposed breakdown as a numbered list. For each ticket, show:
 - **Title**: short descriptive name
 - **Blocked by**: which other tickets (if any) must complete first
 - **What it delivers**: the end-to-end behaviour this ticket makes work
+- **Expected diff**: roughly how big, and which files or modules it touches
 
 Ask the user:
 
-- Does the granularity feel right? (too coarse / too fine)
+- Is each ticket small enough to review comfortably in one sitting? Any that aren't, split further
 - Are the blocking edges correct: does each ticket only depend on tickets that genuinely gate it?
 - Should any tickets be merged or split further?
 
