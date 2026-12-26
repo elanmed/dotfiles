@@ -31,7 +31,8 @@ Break the work into **tracer bullet** tickets.
 - Each slice cuts a narrow but COMPLETE path through every layer (schema, API, UI, tests): vertical, NOT a horizontal slice of one layer
 - A completed slice is demoable or verifiable on its own
 - Each slice is sized to fit in a single fresh context window
-- Each slice is small enough for a human to review the whole diff comfortably in one sitting, read in one pass without strain. If it would be a slog, split it — a narrower vertical path, or less scope
+- Each slice is small enough for a human to review the whole diff comfortably in one sitting: roughly under 200 changed lines, tests included. If it would be a slog, split it — a narrower vertical path, or less scope
+- One slice is one observable behaviour: if the "What to build" sentence joins two separately verifiable behaviours with an "and", split it — split by behaviour, never by spec section
 - Each slice is self-contained: it leaves the repo green, and its work can be committed and pushed on its own
 - Any prefactoring should be done first
 
