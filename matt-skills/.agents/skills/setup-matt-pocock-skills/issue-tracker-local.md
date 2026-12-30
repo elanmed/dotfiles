@@ -16,7 +16,7 @@ Once a ticket's work is done, rename its file to end in `-RESOLVED.md`.
 
 ## Cleanup
 
-Resolved tickets are dead weight, so they don't accumulate. When **every** ticket under `docs/issues/<feature-slug>/issues/` is `resolved`, delete that `issues/` directory. The spec and anything else in the feature directory stay. Do the deletion as part of the same change that resolves the last ticket, and mention it when you report the work. Wayfinding efforts (`map.md` and its child tickets) are not cleaned up this way.
+Resolved tickets are dead weight, so they don't accumulate. When **every** ticket under `docs/issues/<feature-slug>/issues/` is `resolved`, the feature is finished: delete that `issues/` directory and rename the feature directory to `docs/issues/<feature-slug>-RESOLVED/`. The spec and anything else in the feature directory stay. Do both as part of the same change that resolves the last ticket, and mention it when you report the work. The `-RESOLVED` suffix keeps finished features distinguishable from live ones at a glance. Wayfinding efforts (`map.md` and its child tickets) are not cleaned up this way.
 
 ## When a skill says "publish to the issue tracker"
 
