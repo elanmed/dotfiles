@@ -123,6 +123,11 @@ cbuild() {
   if h_is_macos; then
     podman machine start 2>/dev/null
   fi
+  # -f picks the file to parse; the positional arg is the build context, the tree
+  # the containerfile can see. COPY sources resolve inside it and can't reach the
+  # host, so the context is the containerfile's own dir, which holds nothing else.
+  # omitting the arg would use the cwd instead; the dotfiles aren't in here, the
+  # containerfile clones them
   podman build --tag "$tag" --no-cache -f "$containerfile" "$(dirname "$containerfile")"
   podman image prune --force
 }
