@@ -6,8 +6,9 @@ RUN set -eu; \
 
 ENV SHELL=/usr/bin/zsh
 
-RUN git clone --quiet https://github.com/elanmed/dotfiles ~/.dotfiles && \
-    cd ~/.dotfiles && \
+COPY --from=dotfiles . /root/.dotfiles
+
+RUN cd ~/.dotfiles && \
     sed -i 's|git@github.com:|https://github.com/|g' .gitmodules
 
 RUN cd ~/.dotfiles && bash bootstrap.sh -p dnf -d headless
