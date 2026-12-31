@@ -76,27 +76,44 @@ local function toggle_pane_height(window, pane)
   end
 end
 
+-- nil outside lasso; "true" while the lasso TUI itself has focus, "false" while
+-- its editor pane (nvim) has focus
+local function lasso_state(pane)
+  local lasso_var = pane:get_user_vars().LASSO_ACTIVE
+  if lasso_var == nil or lasso_var == "" then
+    return nil
+  end
+  return lasso_var
+end
+
+local function is_tmux(pane)
+  -- the pane's foreground process is tmux itself when a session is attached
+  local name = pane:get_foreground_process_name() or ""
+  return name:find "tmux" ~= nil
+end
+
 local send_keys_or_paste = wezterm.action_callback(function(window, pane)
-  if pane:get_user_vars().LASSO_ACTIVE == "true" then
-    pane:send_text "\x16"
+  if lasso_state(pane) == "true" then
+    pane:send_text "\x16" -- C-v
     -- lasso opens its editor pane asynchronously and then focuses it, so wait
     -- before growing it
     wezterm.time.call_after(0.1, function()
-      pane:send_text "\x02\x14"
+      pane:send_text "\x01\x14" -- C-a (tmux prefix), C-t
     end)
+  elseif is_tmux(pane) then
+    -- hand the key to tmux: prefix C-a + C-v enters copy-mode
+    pane:send_text "\x01\x16" -- C-a (tmux prefix), C-v
   else
     window:perform_action(wezterm.action.PasteFrom "Clipboard", pane)
   end
 end)
 
 local toggle_pane_height_or_tmux = wezterm.action_callback(function(window, pane)
-  -- inside lasso the panes live in tmux, not in wezterm. LASSO_ACTIVE is
-  -- "false" while the lasso editor pane (nvim) has focus, so any value counts
-  local lasso_active = pane:get_user_vars().LASSO_ACTIVE
-  if lasso_active and lasso_active ~= "" then
-    -- tmux's prefix + C-t, bound in container.conf, toggles the focused pane
+  -- inside lasso the panes live in tmux, not in wezterm
+  if lasso_state(pane) then
+    -- tmux's prefix + C-t, bound in tmux.conf, toggles the focused pane
     -- by its own height, so there is no state to track here
-    pane:send_text "\x02\x14"
+    pane:send_text "\x01\x14" -- C-a (tmux prefix), C-t
   else
     toggle_pane_height(window, pane)
   end
@@ -104,8 +121,8 @@ end)
 
 local copy_mode_or_tmux = wezterm.action_callback(function(window, pane)
   -- inside lasso the scrollback lives in tmux, not in wezterm
-  if pane:get_user_vars().LASSO_ACTIVE == "true" then
-    pane:send_text "\x02["
+  if lasso_state(pane) == "true" or is_tmux(pane) then
+    pane:send_text "\x01\x16" -- C-a (tmux prefix), C-v
   else
     window:perform_action(wezterm.action.ActivateCopyMode, pane)
   end
@@ -141,11 +158,11 @@ config.keys = {
   { key = "t", mods = "LEADER|CTRL", action = toggle_pane_height_or_tmux },
   { key = "l", mods = "LEADER|CTRL", action = wezterm.action.ActivatePaneDirection "Right" },
   { key = "h", mods = "LEADER|CTRL", action = wezterm.action.ActivatePaneDirection "Left" },
-  { key = "Enter", mods = "SHIFT", action = wezterm.action.SendString "\x16\n" },
+  { key = "Enter", mods = "SHIFT", action = wezterm.action.SendString "\x16\n" }, -- C-v, Enter
   {
     key = "r",
     mods = "LEADER|CTRL",
-    action = wezterm.action.SendString "\nI will send futher context in the next message via voice transcription, await that context.\x17",
+    action = wezterm.action.SendString "\nI will send futher context in the next message via voice transcription, await that context.\x17", -- Enter, the prompt, C-w
   },
 }
 if is_linux() then

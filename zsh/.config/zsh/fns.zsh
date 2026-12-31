@@ -239,7 +239,7 @@ cagent() {
   h_set_wezterm_user_var "LASSO_ACTIVE" "true"
 
   crun "$1" "$2" \
-    zsh -ic 'exec tmux -f /root/.dotfiles/tmux/.config/tmux/container.conf new-session -A -s lasso node /root/.dotfiles/lasso/.local/lib/lasso/src/index.ts'
+    zsh -ic 'exec tmux -f /root/.dotfiles/tmux/.config/tmux/tmux.conf new-session -A -s lasso node /root/.dotfiles/lasso/.local/lib/lasso/src/index.ts'
   h_set_wezterm_user_var "LASSO_ACTIVE" ""
 }
 
