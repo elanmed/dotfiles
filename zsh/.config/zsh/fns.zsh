@@ -197,6 +197,7 @@ crun() {
     --volume "$HOME/.dotfiles/lasso/.local/share/lasso:/root/.local/share/lasso"
     --volume "$HOME/.dotfiles/lasso/.local/bin/lasso-edit:/root/.local/bin/lasso-edit:ro"
     --volume "$HOME/.dotfiles/matt-skills/.agents:/root/.agents"
+    --volume "$HOME/.dotfiles/tmux/.config/tmux/tmux.conf:/root/.dotfiles/tmux/.config/tmux/tmux.conf:ro"
     --volume /tmp/.X11-unix:/tmp/.X11-unix:ro
 
     --env LASSO_EDIT='lasso-edit __FILE__'
@@ -241,7 +242,26 @@ cagent() {
   h_set_wezterm_user_var "LASSO_ACTIVE" "true"
 
   crun "$1" "$2" \
-    zsh -ic 'exec tmux -f /root/.dotfiles/tmux/.config/tmux/tmux.conf new-session -A -s lasso node /root/.dotfiles/lasso/.local/lib/lasso/src/index.ts'
+    zsh -ic 'exec tmux new-session -A -s lasso node /root/.dotfiles/lasso/.local/lib/lasso/src/index.ts'
+  h_set_wezterm_user_var "LASSO_ACTIVE" ""
+}
+
+# agent <directory>
+agent() {
+  if [[ -z $1 ]]; then
+    h_echo error "usage: agent <directory>"
+    return 1
+  fi
+
+  h_require_root_env "agent" || return 1
+
+  local dir="$(realpath "$1")"
+
+  h_set_wezterm_user_var "LASSO_ACTIVE" "true"
+
+  LASSO_EDIT='lasso-edit __FILE__' \
+    LASSO_CLIPBOARD_PASTE='xclip -selection clipboard -o' \
+    tmux new-session -A -s lasso -c "$dir" node "$HOME/.dotfiles/lasso/.local/lib/lasso/src/index.ts"
   h_set_wezterm_user_var "LASSO_ACTIVE" ""
 }
 
