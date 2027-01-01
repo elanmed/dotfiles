@@ -37,6 +37,6 @@ Communication to and from subagents should be sparse. Communicate primarily thro
 
 7. Once all tickets are complete, loop, at most 5 times: call the Skill tool with `code-review` to review the integration branch, fix what it raises in a single fresh **implementer subagent**, and call it again on the updated work, stopping when a review raises nothing worth fixing. Fix documented-standard violations; for judgement calls, fix the ones you judge worth it and leave the rest.
 
-8. If a draft PR exists, comment the code review's reports on it and mark it ready for review. Otherwise, resolve each ticket the way the issue tracker closes work, and report the integration branch.
+8. If a draft PR exists, comment the code review's reports on it and mark it ready for review. Otherwise, resolve each ticket the way the issue tracker closes work, and report the integration branch. On a local markdown tracker, resolving the last ticket in a spec deletes the ticket files and renames the feature directory to `<feature-slug>-RESOLVED`.
 
 9. Clean up all **implementer subagent** worktrees.
