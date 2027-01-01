@@ -131,7 +131,9 @@ cbuild() {
   podman build --tag "$tag" --no-cache \
     --build-context dotfiles="$HOME/.dotfiles" \
     -f "$containerfile" "$(dirname "$containerfile")"
+  local build_exit_status=$?
   podman image prune --force
+  return $build_exit_status
 }
 
 # crun <directory> [{ubuntu,fedora,pebble} | <path to containerfile>] [command...]
