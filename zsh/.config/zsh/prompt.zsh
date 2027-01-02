@@ -19,6 +19,9 @@ randicon() {
 if h_is_podman; then
   _prompt_prefix="%B📦%b"
   _prompt_dir_color="green"
+elif [[ -n $SSH_CONNECTION ]]; then
+  _prompt_prefix="󰅟 "
+  _prompt_dir_color="purple"
 else
   _prompt_prefix="$(randicon) "
   _prompt_dir_color="yellow"
