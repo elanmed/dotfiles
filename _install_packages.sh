@@ -17,7 +17,10 @@ base_packages=(
   "git-delta"
 )
 
-linux_packages=("xclip")
+linux_packages=(
+  "xclip"
+  "unzip"
+)
 
 mate_packages=(
   "wmctrl"
