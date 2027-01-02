@@ -246,19 +246,10 @@ cagent() {
   h_set_wezterm_user_var "LASSO_ACTIVE" ""
 }
 
-# agent [--no-tmux] <directory>
+# agent <directory>
 agent() {
-  local use_tmux=true
-  while [[ $# -gt 0 ]]; do
-    case "$1" in
-      --no-tmux) use_tmux=false ;;
-      *) break ;;
-    esac
-    shift
-  done
-
   if [[ -z $1 ]]; then
-    h_echo error "usage: agent [--no-tmux] <directory>"
+    h_echo error "usage: agent <directory>"
     return 1
   fi
 
@@ -268,18 +259,17 @@ agent() {
   local script="$HOME/.dotfiles/lasso/.local/lib/lasso/src/index.ts"
 
   h_set_wezterm_user_var "LASSO_ACTIVE" "true"
-
-  if $use_tmux; then
-    LASSO_EDIT='lasso-edit __FILE__' \
-      LASSO_CLIPBOARD_PASTE='xclip -selection clipboard -o' \
-      tmux new-session -A -s lasso -c "$dir" node "$script"
-  else
+  if [[ -n $TMUX ]]; then
     (
       cd "$dir" || exit 1
       LASSO_EDIT='lasso-edit __FILE__' \
         LASSO_CLIPBOARD_PASTE='xclip -selection clipboard -o' \
         node "$script"
     )
+  else
+    LASSO_EDIT='lasso-edit __FILE__' \
+      LASSO_CLIPBOARD_PASTE='xclip -selection clipboard -o' \
+      tmux new-session -A -s lasso -c "$dir" node "$script"
   fi
   h_set_wezterm_user_var "LASSO_ACTIVE" ""
 }
