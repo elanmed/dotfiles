@@ -21,7 +21,7 @@ if h_is_podman; then
   _prompt_dir_color="green"
 elif [[ -n $SSH_CONNECTION ]]; then
   _prompt_prefix="󰅟 "
-  _prompt_dir_color="purple"
+  _prompt_dir_color="magenta"
 else
   _prompt_prefix="$(randicon) "
   _prompt_dir_color="yellow"
